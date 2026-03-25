@@ -1,0 +1,23 @@
+<Application x:Class="LicLink.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F3EFE6"/>
+        <SolidColorBrush x:Key="CardBrush" Color="#FFFDF8"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#D9764A"/>
+        <SolidColorBrush x:Key="AccentDarkBrush" Color="#23343B"/>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="0,0,12,12"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Background" Value="{StaticResource AccentDarkBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style x:Key="MutedButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#D9D4C7"/>
+            <Setter Property="Foreground" Value="#23343B"/>
+        </Style>
+    </Application.Resources>
+</Application>

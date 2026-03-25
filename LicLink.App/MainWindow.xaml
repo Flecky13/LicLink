@@ -1,0 +1,143 @@
+<Window x:Class="LicLink.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="LicLink"
+        Width="1220"
+        Height="800"
+        MinWidth="1220"
+        MinHeight="800"
+        Background="{StaticResource WindowBackgroundBrush}">
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="18"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel>
+                <TextBlock FontSize="40" FontWeight="SemiBold" Foreground="#23343B" Text="LicLink"/>
+                <TextBlock Margin="0,6,0,0" FontSize="16" Foreground="#5F6D6D" Text="Lizenzierungstool auf einer MLZ instanz"/>
+            </StackPanel>
+
+            <Button Grid.Column="1" Width="150" Height="44" Margin="16,8,0,0" Background="{StaticResource AccentBrush}" Command="{Binding RefreshCommand}" Content="Aktualisieren"/>
+        </Grid>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.1*"/>
+                <ColumnDefinition Width="22"/>
+                <ColumnDefinition Width="1.3*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Padding="24" Background="{StaticResource CardBrush}" CornerRadius="24">
+                <StackPanel>
+                    <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="#23343B" Text="Systemstatus"/>
+
+                    <UniformGrid Margin="0,22,0,0" Columns="2">
+                        <Border Margin="0,0,14,14" Padding="18" Background="#EFE7D8" CornerRadius="18">
+                            <StackPanel>
+                                <TextBlock Foreground="#5F6D6D" Text="Adapter"/>
+                                <TextBlock Margin="0,8,0,0" FontSize="22" FontWeight="SemiBold" Text="{Binding AdapterName}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Margin="0,0,0,14" Padding="18" Background="#E2ECE8" CornerRadius="18">
+                            <StackPanel>
+                                <TextBlock Foreground="#5F6D6D" Text="Status"/>
+                                <TextBlock Margin="0,8,0,0" FontSize="22" FontWeight="SemiBold" Text="{Binding AdapterStatus}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Margin="0,0,14,14" Padding="18" Background="#F6E6E1" CornerRadius="18">
+                            <StackPanel>
+                                <TextBlock Foreground="#5F6D6D" Text="IPv4"/>
+                                <TextBlock Margin="0,8,0,0" FontSize="22" FontWeight="SemiBold" Text="{Binding IpAddress}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Margin="0,0,0,14" Padding="18" Background="#E9EEE2" CornerRadius="18">
+                            <StackPanel>
+                                <TextBlock Foreground="#5F6D6D" Text="Verbindungs-ID"/>
+                                <TextBlock Margin="0,8,0,0" FontSize="22" FontWeight="SemiBold" Text="{Binding ConnectionId}"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <Border Padding="20" Background="#23343B" CornerRadius="18">
+                        <StackPanel>
+                            <TextBlock FontSize="15" Foreground="#D4DDD7" Text="Lizenzstatus"/>
+                            <TextBlock Margin="0,10,0,0" FontSize="28" FontWeight="SemiBold" Foreground="White" Text="{Binding LicenseStatus}"/>
+                            <TextBlock Margin="0,10,0,0" FontSize="15" Foreground="#D4DDD7" Text="{Binding BacnetStatus}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Padding="24" Background="{StaticResource CardBrush}" CornerRadius="24">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="18"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel>
+                        <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="#23343B" Text="Aktionen"/>
+                        <TextBlock Margin="0,6,0,0" Foreground="#5F6D6D" Text="Die neue GUI bildet die Kernablaeufe der AutoIt-App bereits in modularer Form ab."/>
+                    </StackPanel>
+
+                    <UniformGrid Grid.Row="2" Columns="2">
+                        <Border Margin="0,0,14,14" Padding="18" Background="#F7F2E8" CornerRadius="18">
+                            <StackPanel>
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="#23343B" Text="Lizenz"/>
+                                <TextBlock Margin="0,8,0,14" Foreground="#5F6D6D" Text="Aktivieren oder Rueckgabe der Lizenz." TextWrapping="Wrap"/>
+                                <Button Command="{Binding ActivateLicenseCommand}" Content="Lizenz aktivieren"/>
+                                <Button Style="{StaticResource MutedButtonStyle}" Command="{Binding DeactivateLicenseCommand}" Content="Lizenz deaktivieren"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Margin="0,0,0,14" Padding="18" Background="#E9F1EF" CornerRadius="18">
+                            <StackPanel>
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="#23343B" Text="Simulation"/>
+                                <TextBlock Margin="0,8,0,14" Foreground="#5F6D6D" Text="Simulation der Zielumgebung starten." TextWrapping="Wrap"/>
+                                <Button Command="{Binding StartSimulationCommand}" Content="Simulation starten"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Margin="0,0,14,0" Padding="18" Background="#F6E7DB" CornerRadius="18">
+                            <StackPanel>
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="#23343B" Text="BACnet"/>
+                                <TextBlock Margin="0,8,0,14" Foreground="#5F6D6D" Text="Projektbezogene Einstellungen setzen." TextWrapping="Wrap"/>
+                                <Button Command="{Binding ApplyBacnetCommand}" Content="CC Settings setzen"/>
+                                <Button Style="{StaticResource MutedButtonStyle}" Command="{Binding ResetBacnetCommand}" Content="Auf Default setzen"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Padding="18" Background="#EAE6DD" CornerRadius="18">
+                            <StackPanel>
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="#23343B" Text="Netzlaufwerk"/>
+                                <TextBlock Margin="0,8,0,14" Foreground="#5F6D6D" Text="Verbindung zum Netzlaufwerk herstellen." TextWrapping="Wrap"/>
+                                <Button Command="{Binding ConnectDriveCommand}" Content="Laufwerk verbinden"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <Border Grid.Row="3" Margin="0,18,0,0" Padding="18" Background="#23343B" CornerRadius="18" Height="87" VerticalAlignment="Bottom" RenderTransformOrigin="0.494,0.785">
+                        <StackPanel>
+                            <TextBlock Foreground="#D4DDD7" Text="Letzte Rueckmeldung"/>
+                            <TextBlock Margin="0,8,0,0" FontSize="20" FontWeight="SemiBold" Foreground="White" Text="{Binding OperationStatus}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

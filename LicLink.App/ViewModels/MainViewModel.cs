@@ -1,0 +1,172 @@
+using System.Windows;
+using LicLink.App.Models;
+using LicLink.App.Services;
+
+namespace LicLink.App.ViewModels;
+
+public sealed class MainViewModel : ViewModelBase
+{
+    private readonly FileLogger _logger;
+    private readonly NetworkService _networkService;
+    private readonly LicenseService _licenseService;
+    private readonly SimulationService _simulationService;
+    private readonly NetworkDriveService _networkDriveService;
+    private readonly BacnetService _bacnetService;
+    private readonly SystemStateService _systemStateService;
+    private readonly AppConfig _config;
+
+    private string _adapterName = "-";
+    private string _adapterStatus = "-";
+    private string _ipAddress = "-";
+    private string _connectionId = "-";
+    private string _licenseStatus = "Keine Lizenz gefunden";
+    private string _bacnetStatus = "Nicht verfuegbar";
+    private string _operationStatus = "Bereit";
+    private bool _isConnected;
+    private bool _licenseExists;
+
+    public MainViewModel(AppConfig config, FileLogger logger, NetworkService networkService, LicenseService licenseService, SimulationService simulationService, NetworkDriveService networkDriveService, BacnetService bacnetService, SystemStateService systemStateService)
+    {
+        _config = config;
+        _logger = logger;
+        _networkService = networkService;
+        _licenseService = licenseService;
+        _simulationService = simulationService;
+        _networkDriveService = networkDriveService;
+        _bacnetService = bacnetService;
+        _systemStateService = systemStateService;
+
+        RefreshCommand = new AsyncRelayCommand(RefreshAsync);
+        ActivateLicenseCommand = new AsyncRelayCommand(ActivateLicenseAsync, () => IsConnected && !LicenseExists);
+        DeactivateLicenseCommand = new AsyncRelayCommand(DeactivateLicenseAsync, () => LicenseExists);
+        StartSimulationCommand = new RelayCommand(StartSimulation, () => _config.Website.Enabled);
+        ConnectDriveCommand = new AsyncRelayCommand(ConnectDriveAsync, () => _config.Unc.Enabled);
+        ApplyBacnetCommand = new AsyncRelayCommand(ApplyBacnetAsync, () => IsConnected && _config.Bacnet.Enabled);
+        ResetBacnetCommand = new AsyncRelayCommand(ResetBacnetAsync, () => _config.Bacnet.Enabled);
+    }
+
+    public string AdapterName { get => _adapterName; private set => SetProperty(ref _adapterName, value); }
+    public string AdapterStatus { get => _adapterStatus; private set => SetProperty(ref _adapterStatus, value); }
+    public string IpAddress { get => _ipAddress; private set => SetProperty(ref _ipAddress, value); }
+    public string ConnectionId { get => _connectionId; private set => SetProperty(ref _connectionId, value); }
+    public string LicenseStatus { get => _licenseStatus; private set => SetProperty(ref _licenseStatus, value); }
+    public string BacnetStatus { get => _bacnetStatus; private set => SetProperty(ref _bacnetStatus, value); }
+    public string OperationStatus { get => _operationStatus; private set => SetProperty(ref _operationStatus, value); }
+    public bool IsConnected { get => _isConnected; private set => SetProperty(ref _isConnected, value); }
+    public bool LicenseExists { get => _licenseExists; private set => SetProperty(ref _licenseExists, value); }
+
+    public AsyncRelayCommand RefreshCommand { get; }
+    public AsyncRelayCommand ActivateLicenseCommand { get; }
+    public AsyncRelayCommand DeactivateLicenseCommand { get; }
+    public RelayCommand StartSimulationCommand { get; }
+    public AsyncRelayCommand ConnectDriveCommand { get; }
+    public AsyncRelayCommand ApplyBacnetCommand { get; }
+    public AsyncRelayCommand ResetBacnetCommand { get; }
+
+    public async Task InitializeAsync()
+    {
+        await RefreshAsync();
+    }
+
+    private Task RefreshAsync()
+    {
+        var state = _networkService.GetDashboardState();
+        var installedConnectionId = _licenseService.GetInstalledConnectionId();
+        var licenseExists = _licenseService.LicenseExists();
+        var bacnetAvailable = _systemStateService.IsProjectServiceRunning();
+
+        AdapterName = state.AdapterName;
+        AdapterStatus = state.AdapterStatus;
+        IpAddress = state.IpAddress;
+        ConnectionId = state.ConnectionId;
+        IsConnected = state.IsConnected;
+        LicenseExists = licenseExists;
+        BacnetStatus = bacnetAvailable ? "Projektservice aktiv" : "Projektservice nicht aktiv";
+
+        if (!licenseExists)
+        {
+            LicenseStatus = "Keine Lizenz gefunden";
+        }
+        else if (!string.IsNullOrWhiteSpace(installedConnectionId) && installedConnectionId != ConnectionId)
+        {
+            LicenseStatus = $"Lizenz fuer vID {installedConnectionId} vorhanden";
+        }
+        else
+        {
+            LicenseStatus = "Lizenz vorhanden";
+        }
+
+        OperationStatus = "Status aktualisiert";
+        UpdateCommandStates();
+        return Task.CompletedTask;
+    }
+
+    private async Task ActivateLicenseAsync()
+    {
+        await RunOperationAsync(() => _licenseService.ActivateAsync(ConnectionId, CancellationToken.None));
+    }
+
+    private async Task DeactivateLicenseAsync()
+    {
+        await RunOperationAsync(() => _licenseService.DeactivateAsync(CancellationToken.None));
+    }
+
+    private void StartSimulation()
+    {
+        ApplyOperationResult(_simulationService.Start());
+    }
+
+    private async Task ConnectDriveAsync()
+    {
+        var dialog = new CredentialsWindow(_config.Unc.DefaultUserName) { Owner = Application.Current.MainWindow };
+        if (dialog.ShowDialog() != true)
+        {
+            OperationStatus = "Verbindung abgebrochen";
+            return;
+        }
+
+        await RunOperationAsync(() => _networkDriveService.ConnectAsync(dialog.UserName, dialog.Password, CancellationToken.None));
+    }
+
+    private async Task ApplyBacnetAsync()
+    {
+        await RunOperationAsync(() => _bacnetService.ApplyAsync(ConnectionId, CancellationToken.None));
+    }
+
+    private async Task ResetBacnetAsync()
+    {
+        await RunOperationAsync(() => _bacnetService.ResetToDefaultAsync(CancellationToken.None));
+    }
+
+    private async Task RunOperationAsync(Func<Task<OperationResult>> operation)
+    {
+        OperationStatus = "Operation laeuft...";
+        var result = await operation();
+        ApplyOperationResult(result);
+        await RefreshAsync();
+    }
+
+    private void ApplyOperationResult(OperationResult result)
+    {
+        OperationStatus = result.Message;
+        if (result.IsSuccess)
+        {
+            _logger.Info(result.Message);
+        }
+        else
+        {
+            _logger.Warn(result.Message);
+        }
+    }
+
+    private void UpdateCommandStates()
+    {
+        RefreshCommand.NotifyCanExecuteChanged();
+        ActivateLicenseCommand.NotifyCanExecuteChanged();
+        DeactivateLicenseCommand.NotifyCanExecuteChanged();
+        StartSimulationCommand.NotifyCanExecuteChanged();
+        ConnectDriveCommand.NotifyCanExecuteChanged();
+        ApplyBacnetCommand.NotifyCanExecuteChanged();
+        ResetBacnetCommand.NotifyCanExecuteChanged();
+    }
+}
