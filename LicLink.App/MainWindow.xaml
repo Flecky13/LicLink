@@ -5,10 +5,11 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="LicLink"
+        Icon="/Bilder/Toolicon.png"
         Width="1220"
-        Height="800"
+        Height="840"
         MinWidth="1220"
-        MinHeight="800"
+        MinHeight="840"
         Background="{StaticResource WindowBackgroundBrush}">
     <Grid Margin="28">
         <Grid.RowDefinitions>
@@ -18,19 +19,18 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+        <StackPanel>
+            <TextBlock FontSize="40" FontWeight="SemiBold" Foreground="#23343B" Text="LicLink"/>
+            <TextBlock Margin="0,6,0,0" FontSize="16" Foreground="#5F6D6D" Text="Lizenzierungstool auf einer MLZ instanz"/>
+        </StackPanel>
 
-            <StackPanel>
-                <TextBlock FontSize="40" FontWeight="SemiBold" Foreground="#23343B" Text="LicLink"/>
-                <TextBlock Margin="0,6,0,0" FontSize="16" Foreground="#5F6D6D" Text="Lizenzierungstool auf einer MLZ instanz"/>
-            </StackPanel>
-
-            <Button Grid.Column="1" Width="150" Height="44" Margin="16,8,0,0" Background="{StaticResource AccentBrush}" Command="{Binding RefreshCommand}" Content="Aktualisieren"/>
-        </Grid>
+        <Image Width="108"
+               Height="108"
+               Source="/Bilder/Toolicon.png"
+               Stretch="Uniform"
+               HorizontalAlignment="Right"
+               VerticalAlignment="Top"
+               Panel.ZIndex="1"/>
 
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
@@ -41,7 +41,14 @@
 
             <Border Grid.Column="0" Padding="24" Background="{StaticResource CardBrush}" CornerRadius="24">
                 <StackPanel>
-                    <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="#23343B" Text="Systemstatus"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="#23343B" Text="Systemstatus"/>
+                        <Button Grid.Column="1" Width="150" Height="44" Background="{StaticResource AccentBrush}" Command="{Binding RefreshCommand}" Content="Aktualisieren"/>
+                    </Grid>
 
                     <UniformGrid Margin="0,22,0,0" Columns="2">
                         <Border Margin="0,0,14,14" Padding="18" Background="#EFE7D8" CornerRadius="18">
