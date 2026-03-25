@@ -67,11 +67,14 @@ public sealed class MainViewModel : ViewModelBase
 
     public async Task InitializeAsync()
     {
+        _logger.Info("Initialisierung gestartet.");
         await RefreshAsync();
     }
 
     private Task RefreshAsync()
     {
+        _logger.Info("Aktualisieren geklickt: Status wird neu eingelesen.");
+
         var state = _networkService.GetDashboardState();
         var installedConnectionId = _licenseService.GetInstalledConnectionId();
         var licenseExists = _licenseService.LicenseExists();
@@ -99,6 +102,8 @@ public sealed class MainViewModel : ViewModelBase
             LicenseStatus = "Lizenz vorhanden";
         }
 
+        _logger.Info($"Refresh Ergebnis: Adapter='{AdapterName}', Status='{AdapterStatus}', IP='{IpAddress}', ConnectionId='{ConnectionId}', HasValidIp={HasValidIp}, LicenseExists={LicenseExists}, LicenseStatus='{LicenseStatus}', BacnetStatus='{BacnetStatus}'.");
+
         OperationStatus = "Status aktualisiert";
         UpdateCommandStates();
         return Task.CompletedTask;
@@ -106,38 +111,47 @@ public sealed class MainViewModel : ViewModelBase
 
     private async Task ActivateLicenseAsync()
     {
+        _logger.Info($"Aktion gestartet: Lizenz aktivieren. ConnectionId='{ConnectionId}', Adapter='{AdapterName}', IP='{IpAddress}'.");
         await RunOperationAsync(() => _licenseService.ActivateAsync(ConnectionId, CancellationToken.None));
     }
 
     private async Task DeactivateLicenseAsync()
     {
+        _logger.Info("Aktion gestartet: Lizenz deaktivieren.");
         await RunOperationAsync(() => _licenseService.DeactivateAsync(CancellationToken.None));
     }
 
     private void StartSimulation()
     {
+        _logger.Info($"Aktion gestartet: Simulation starten. Adapter='{AdapterName}', IP='{IpAddress}', HasValidIp={HasValidIp}.");
         ApplyOperationResult(_simulationService.Start());
     }
 
     private async Task ConnectDriveAsync()
     {
+        _logger.Info($"Aktion gestartet: Netzlaufwerk verbinden. Adapter='{AdapterName}', IP='{IpAddress}', UNC='{_config.Unc.Path}', Laufwerk='{_config.Unc.DriveLetter}'.");
+
         var dialog = new CredentialsWindow(_config.Unc.DefaultUserName) { Owner = Application.Current.MainWindow };
         if (dialog.ShowDialog() != true)
         {
+            _logger.Warn("Aktion abgebrochen: Netzlaufwerk verbinden wurde im Credentials-Dialog abgebrochen.");
             OperationStatus = "Verbindung abgebrochen";
             return;
         }
 
+        _logger.Info($"Credentials erfasst fuer Benutzer '{dialog.UserName}'. Passwort wird nicht geloggt.");
         await RunOperationAsync(() => _networkDriveService.ConnectAsync(dialog.UserName, dialog.Password, CancellationToken.None));
     }
 
     private async Task ApplyBacnetAsync()
     {
+        _logger.Info($"Aktion gestartet: BACnet anwenden. ConnectionId='{ConnectionId}', Adapter='{AdapterName}', IP='{IpAddress}'.");
         await RunOperationAsync(() => _bacnetService.ApplyAsync(ConnectionId, CancellationToken.None));
     }
 
     private async Task ResetBacnetAsync()
     {
+        _logger.Info("Aktion gestartet: BACnet auf Default setzen.");
         await RunOperationAsync(() => _bacnetService.ResetToDefaultAsync(CancellationToken.None));
     }
 
@@ -154,11 +168,11 @@ public sealed class MainViewModel : ViewModelBase
         OperationStatus = result.Message;
         if (result.IsSuccess)
         {
-            _logger.Info(result.Message);
+            _logger.Info($"Operation erfolgreich: {result.Message}");
         }
         else
         {
-            _logger.Warn(result.Message);
+            _logger.Warn($"Operation fehlgeschlagen: {result.Message}");
         }
     }
 

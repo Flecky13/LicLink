@@ -7,16 +7,21 @@ namespace LicLink.App.Services;
 public sealed class SimulationService
 {
     private readonly AppConfig _config;
+    private readonly FileLogger _logger;
 
-    public SimulationService(AppConfig config)
+    public SimulationService(AppConfig config, FileLogger logger)
     {
         _config = config;
+        _logger = logger;
     }
 
     public OperationResult Start()
     {
+        _logger.Info($"Simulation anfordern. Enabled={_config.Website.Enabled}, Url='{_config.Website.Url}', WindowSize='{_config.Website.WindowSize}'.");
+
         if (!_config.Website.Enabled)
         {
+            _logger.Warn("Simulation ist deaktiviert.");
             return OperationResult.Failure("Simulation ist deaktiviert.");
         }
 
@@ -28,6 +33,7 @@ public sealed class SimulationService
 
         if (chromePath is null)
         {
+            _logger.Warn("Chrome wurde nicht gefunden.");
             return OperationResult.Failure("Chrome wurde nicht gefunden.");
         }
 
@@ -38,6 +44,7 @@ public sealed class SimulationService
             UseShellExecute = true
         });
 
+        _logger.Info($"Simulation gestartet ueber '{chromePath}'.");
         return OperationResult.Success("Simulation gestartet.");
     }
 }

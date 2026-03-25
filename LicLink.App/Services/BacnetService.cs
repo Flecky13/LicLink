@@ -8,17 +8,22 @@ public sealed class BacnetService
 {
     private readonly AppConfig _config;
     private readonly NetworkService _networkService;
+    private readonly FileLogger _logger;
 
-    public BacnetService(AppConfig config, NetworkService networkService)
+    public BacnetService(AppConfig config, NetworkService networkService, FileLogger logger)
     {
         _config = config;
         _networkService = networkService;
+        _logger = logger;
     }
 
     public async Task<OperationResult> ApplyAsync(string connectionId, CancellationToken cancellationToken)
     {
+        _logger.Info($"BACnet anwenden angefordert fuer ConnectionId='{connectionId}'.");
+
         if (!int.TryParse(connectionId, out var numericConnectionId))
         {
+            _logger.Warn($"BACnet anwenden abgebrochen: ungueltige Verbindungs-ID '{connectionId}'.");
             return OperationResult.Failure("Ungueltige Verbindungs-ID.");
         }
 
@@ -27,6 +32,7 @@ public sealed class BacnetService
 
     public async Task<OperationResult> ResetToDefaultAsync(CancellationToken cancellationToken)
     {
+        _logger.Info("BACnet auf Default setzen angefordert.");
         return await ExecuteForAdapterAsync(_config.Defaults.AdapterName, _config.Defaults.Instance - 100, _config.Defaults.Udp1, _config.Defaults.Udp2, cancellationToken);
     }
 
@@ -34,14 +40,18 @@ public sealed class BacnetService
     {
         var adapterGuid = _networkService.TryGetAdapterGuid(adapterName);
         var ipAddress = _networkService.GetIpv4Address(adapterName);
+        _logger.Info($"BACnet Parameter: Adapter='{adapterName}', BaseId={baseId}, UDP1={udp1}, UDP2={udp2}, AdapterGuid='{adapterGuid ?? "<leer>"}', IP='{(string.IsNullOrWhiteSpace(ipAddress) ? "<leer>" : ipAddress)}'.");
+
         if (string.IsNullOrWhiteSpace(adapterGuid) || string.IsNullOrWhiteSpace(ipAddress))
         {
+            _logger.Warn("BACnet konnte nicht ausgefuehrt werden, weil Adapterdaten fehlen.");
             return OperationResult.Failure("Adapter fuer BACnet nicht verfuegbar.");
         }
 
         var controlFile = ResolvePath(_config.Bacnet.ControlFile);
         if (!File.Exists(controlFile))
         {
+            _logger.Warn($"CTL-Datei nicht gefunden: {controlFile}");
             return OperationResult.Failure($"CTL-Datei nicht gefunden: {controlFile}");
         }
 
@@ -72,6 +82,8 @@ public sealed class BacnetService
             CreateNoWindow = true
         };
 
+        _logger.Info($"Wccoactrl Start: FileName='{startInfo.FileName}', Arguments='{startInfo.Arguments}'.");
+
         try
         {
             using var process = new Process { StartInfo = startInfo };
@@ -80,12 +92,15 @@ public sealed class BacnetService
             var stderr = await process.StandardError.ReadToEndAsync(cancellationToken);
             await process.WaitForExitAsync(cancellationToken);
 
+            _logger.Info($"Wccoactrl Rueckgabe: ExitCode={process.ExitCode}, StdOut='{stdout.Trim()}', StdErr='{stderr.Trim()}'.");
+
             return process.ExitCode == 0
                 ? OperationResult.Success(string.IsNullOrWhiteSpace(stdout) ? "Wccoactrl erfolgreich." : stdout.Trim())
                 : OperationResult.Failure(string.IsNullOrWhiteSpace(stderr) ? "Wccoactrl fehlgeschlagen." : stderr.Trim());
         }
         catch (Exception exception)
         {
+            _logger.Error($"Wccoactrl fehlgeschlagen: {exception.Message}");
             return OperationResult.Failure(exception.Message);
         }
     }
