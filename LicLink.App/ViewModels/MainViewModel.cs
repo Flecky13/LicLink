@@ -23,6 +23,7 @@ public sealed class MainViewModel : ViewModelBase
     private string _bacnetStatus = "Nicht verfuegbar";
     private string _operationStatus = "Bereit";
     private bool _isConnected;
+    private bool _hasValidIp;
     private bool _licenseExists;
 
     public MainViewModel(AppConfig config, FileLogger logger, NetworkService networkService, LicenseService licenseService, SimulationService simulationService, NetworkDriveService networkDriveService, BacnetService bacnetService, SystemStateService systemStateService)
@@ -39,8 +40,8 @@ public sealed class MainViewModel : ViewModelBase
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
         ActivateLicenseCommand = new AsyncRelayCommand(ActivateLicenseAsync, () => IsConnected && !LicenseExists);
         DeactivateLicenseCommand = new AsyncRelayCommand(DeactivateLicenseAsync, () => LicenseExists);
-        StartSimulationCommand = new RelayCommand(StartSimulation, () => _config.Website.Enabled);
-        ConnectDriveCommand = new AsyncRelayCommand(ConnectDriveAsync, () => _config.Unc.Enabled);
+        StartSimulationCommand = new RelayCommand(StartSimulation, () => _config.Website.Enabled && IsConnected && HasValidIp);
+        ConnectDriveCommand = new AsyncRelayCommand(ConnectDriveAsync, () => _config.Unc.Enabled && IsConnected && HasValidIp);
         ApplyBacnetCommand = new AsyncRelayCommand(ApplyBacnetAsync, () => IsConnected && _config.Bacnet.Enabled);
         ResetBacnetCommand = new AsyncRelayCommand(ResetBacnetAsync, () => _config.Bacnet.Enabled);
     }
@@ -53,6 +54,7 @@ public sealed class MainViewModel : ViewModelBase
     public string BacnetStatus { get => _bacnetStatus; private set => SetProperty(ref _bacnetStatus, value); }
     public string OperationStatus { get => _operationStatus; private set => SetProperty(ref _operationStatus, value); }
     public bool IsConnected { get => _isConnected; private set => SetProperty(ref _isConnected, value); }
+    public bool HasValidIp { get => _hasValidIp; private set => SetProperty(ref _hasValidIp, value); }
     public bool LicenseExists { get => _licenseExists; private set => SetProperty(ref _licenseExists, value); }
 
     public AsyncRelayCommand RefreshCommand { get; }
@@ -80,6 +82,7 @@ public sealed class MainViewModel : ViewModelBase
         IpAddress = state.IpAddress;
         ConnectionId = state.ConnectionId;
         IsConnected = state.IsConnected;
+        HasValidIp = state.HasValidIp;
         LicenseExists = licenseExists;
         BacnetStatus = bacnetAvailable ? "Projektservice aktiv" : "Projektservice nicht aktiv";
 

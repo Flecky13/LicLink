@@ -34,10 +34,9 @@ public sealed class WebsiteSection
 
 public sealed class NetworkSection
 {
-    public bool Enabled { get; init; } = true;
     public string AdapterName { get; init; } = "Ethernet";
-    public string ValidIp { get; init; } = "192.168.1.0/24";
-    public int ValidIpExtract { get; init; }
+    public string ValidNetwork { get; init; } = "192.168.1.0/24";
+    public int FirstAdress3Oct { get; init; }
 }
 
 public sealed class BacnetSection

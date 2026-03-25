@@ -7,4 +7,5 @@ public sealed class DashboardState
     public string IpAddress { get; init; } = "-";
     public string ConnectionId { get; init; } = "-";
     public bool IsConnected { get; init; }
+    public bool HasValidIp { get; init; }
 }

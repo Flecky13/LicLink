@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using LicLink.App.Models;
@@ -26,7 +27,21 @@ public sealed class NetworkService
                 AdapterStatus = "Nicht gefunden",
                 IpAddress = "-",
                 ConnectionId = "-",
-                IsConnected = false
+                IsConnected = false,
+                HasValidIp = false
+            };
+        }
+
+        if (adapter.OperationalStatus != OperationalStatus.Up)
+        {
+            return new DashboardState
+            {
+                AdapterName = adapter.Name,
+                AdapterStatus = adapter.OperationalStatus.ToString(),
+                IpAddress = "Kein Netzwerk",
+                ConnectionId = "Kein ID",
+                IsConnected = false,
+                HasValidIp = false
             };
         }
 
@@ -35,13 +50,16 @@ public sealed class NetworkService
             .Address
             .ToString() ?? "-";
 
+        var hasValidIp = IsIpInConfiguredNetwork(ipAddress);
+
         return new DashboardState
         {
             AdapterName = adapter.Name,
             AdapterStatus = adapter.OperationalStatus.ToString(),
-            IpAddress = ipAddress,
-            ConnectionId = TryGetConnectionId(ipAddress),
-            IsConnected = adapter.OperationalStatus == OperationalStatus.Up
+            IpAddress = hasValidIp ? ipAddress : "no Valid IP",
+            ConnectionId = hasValidIp ? TryGetConnectionId(ipAddress) : "-",
+            IsConnected = true,
+            HasValidIp = hasValidIp
         };
     }
 
@@ -62,6 +80,46 @@ public sealed class NetworkService
             .ToString() ?? string.Empty;
     }
 
+    private bool IsIpInConfiguredNetwork(string ipAddress)
+    {
+        if (!IPAddress.TryParse(ipAddress, out var ip) || ip.AddressFamily != AddressFamily.InterNetwork)
+        {
+            return false;
+        }
+
+        var parts = _config.Network.ValidNetwork.Split('/', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length != 2 ||
+            !IPAddress.TryParse(parts[0], out var networkIp) ||
+            networkIp.AddressFamily != AddressFamily.InterNetwork ||
+            !int.TryParse(parts[1], out var prefixLength) ||
+            prefixLength < 0 ||
+            prefixLength > 32)
+        {
+            return false;
+        }
+
+        var ipBytes = ip.GetAddressBytes();
+        var networkBytes = networkIp.GetAddressBytes();
+        var fullBytes = prefixLength / 8;
+        var remainingBits = prefixLength % 8;
+
+        for (var index = 0; index < fullBytes; index++)
+        {
+            if (ipBytes[index] != networkBytes[index])
+            {
+                return false;
+            }
+        }
+
+        if (remainingBits == 0)
+        {
+            return true;
+        }
+
+        var mask = (byte)~(255 >> remainingBits);
+        return (ipBytes[fullBytes] & mask) == (networkBytes[fullBytes] & mask);
+    }
+
     private string TryGetConnectionId(string ipAddress)
     {
         var parts = ipAddress.Split('.', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -70,6 +128,6 @@ public sealed class NetworkService
             return "-";
         }
 
-        return (octet - _config.Network.ValidIpExtract).ToString();
+        return (octet - _config.Network.FirstAdress3Oct).ToString();
     }
 }
