@@ -2,35 +2,182 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Konfiguration"
-        Width="980"
-        Height="700"
-        MinWidth="820"
-        MinHeight="560"
+        Width="1180"
+        Height="780"
+        MinWidth="980"
+        MinHeight="640"
         WindowStartupLocation="CenterOwner"
         Background="#F3EFE6">
-    <Grid Margin="28">
+    <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="20"/>
+            <RowDefinition Height="14"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <StackPanel>
-            <TextBlock FontSize="34" FontWeight="SemiBold" Foreground="#23343B" Text="Konfiguration"/>
-            <TextBlock Margin="0,8,0,0"
-                       FontSize="16"
-                       Foreground="#5F6D6D"
-                       Text="Dieser Bereich ist vorbereitet. Inhalte definieren wir im naechsten Schritt."/>
-        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
 
-        <Border Grid.Row="2" Padding="24" Background="#FFFDF8" CornerRadius="24">
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock FontSize="22" FontWeight="SemiBold" Foreground="#23343B" Text="Platzhalter"/>
-                <TextBlock Margin="0,10,0,0"
+            <StackPanel>
+                <TextBlock FontSize="32" FontWeight="SemiBold" Foreground="#23343B" Text="Konfiguration"/>
+                <TextBlock Margin="0,6,0,0"
+                           FontSize="15"
                            Foreground="#5F6D6D"
-                           Text="Die geschuetzte Konfigurationsseite ist erreichbar. Konfigurationsfelder folgen spaeter."
-                           TextWrapping="Wrap"/>
+                           Text="Alle Werte werden aus der aktiven Konfiguration geladen und bei Aenderungen direkt unter AppData gespeichert."/>
             </StackPanel>
+
+            <Button Grid.Column="1" Width="120" Height="38" Margin="12,0,0,0" Padding="0" Click="Close_Click" Content="Schliessen"/>
+        </Grid>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <UniformGrid Columns="3">
+                <Border Margin="0,0,12,8" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Allgemein"/>
+                        <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Globale Pfade und Laufzeitparameter." TextWrapping="Wrap"/>
+
+                        <TextBlock Foreground="#5F6D6D" Text="Configs.LogDirectory"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Configs.LogDirectory, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,12,8" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Netzwerk"/>
+                        <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Adapter- und Netzwerkvorgaben fuer die Dashboard-Logik." TextWrapping="Wrap"/>
+
+                        <TextBlock Foreground="#5F6D6D" Text="Network.AdapterName"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Network.AdapterName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Network.ValidNetwork"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Network.ValidNetwork, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Network.FirstAdress3Oct"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Network.FirstAdress3Oct, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, NotifyOnValidationError=True}" LostFocus="PersistConfigurationOnChange"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,0,8" Padding="14" Background="#EAE6DD" CornerRadius="18" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Platzhalter"/>
+                        <TextBlock Margin="0,3,0,0" Foreground="#5F6D6D" Text="Freier Bereich fuer weitere Konfigurationen." TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,12,8" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Website"/>
+                        <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Parameter fuer die Simulation per Browser." TextWrapping="Wrap"/>
+
+                        <TextBlock Foreground="#5F6D6D" Text="Website.Enabled"/>
+                        <CheckBox Margin="0,4,0,0" IsChecked="{Binding Website.Enabled, Mode=TwoWay}" Checked="PersistConfigurationOnChange" Unchecked="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Website.Url"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Website.Url, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Website.WindowSize"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Website.WindowSize, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,12,8" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="UNC"/>
+                        <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Netzlaufwerk und Standardbenutzer fuer die Verbindung." TextWrapping="Wrap"/>
+
+                        <TextBlock Foreground="#5F6D6D" Text="Unc.Enabled"/>
+                        <CheckBox Margin="0,4,0,0" IsChecked="{Binding Unc.Enabled, Mode=TwoWay}" Checked="PersistConfigurationOnChange" Unchecked="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Unc.Path"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Unc.Path, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Unc.DriveLetter"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Unc.DriveLetter, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Unc.DefaultUserName"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Unc.DefaultUserName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,0,8" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Lizenz"/>
+                        <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Dateien und LMU-Werkzeug fuer die Lizenzverwaltung." TextWrapping="Wrap"/>
+
+                        <TextBlock Foreground="#5F6D6D" Text="License.CsvFile"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding License.CsvFile, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="License.LicFileDirectory"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding License.LicFileDirectory, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="License.MaxLicenseNumber"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding License.MaxLicenseNumber, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, NotifyOnValidationError=True}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="License.LmuToolPath"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding License.LmuToolPath, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,12,0" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="BACnet"/>
+                        <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Vorgaben fuer Projektname, Ports und Steuerdatei." TextWrapping="Wrap"/>
+
+                        <TextBlock Foreground="#5F6D6D" Text="Bacnet.Enabled"/>
+                        <CheckBox Margin="0,4,0,0" IsChecked="{Binding Bacnet.Enabled, Mode=TwoWay}" Checked="PersistConfigurationOnChange" Unchecked="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Bacnet.Udp1"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Bacnet.Udp1, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, NotifyOnValidationError=True}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Bacnet.Udp2"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Bacnet.Udp2, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, NotifyOnValidationError=True}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Bacnet.ProjectName"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Bacnet.ProjectName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Bacnet.ControlFile"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Bacnet.ControlFile, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Bacnet.WccoactrlCommand"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Bacnet.WccoactrlCommand, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,12,0" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Defaults"/>
+                        <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Rueckfallwerte fuer Adapter, BACnet-Instanz und Ports." TextWrapping="Wrap"/>
+
+                        <TextBlock Foreground="#5F6D6D" Text="Defaults.AdapterName"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Defaults.AdapterName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Defaults.Instance"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Defaults.Instance, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, NotifyOnValidationError=True}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Defaults.Udp1"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Defaults.Udp1, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, NotifyOnValidationError=True}" LostFocus="PersistConfigurationOnChange"/>
+
+                        <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Defaults.Udp2"/>
+                        <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Defaults.Udp2, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, NotifyOnValidationError=True}" LostFocus="PersistConfigurationOnChange"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,0,0" Padding="14" Background="#EAE6DD" CornerRadius="18" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Platzhalter"/>
+                        <TextBlock Margin="0,3,0,0" Foreground="#5F6D6D" Text="Freier Bereich fuer weitere Konfigurationen." TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+        </ScrollViewer>
+
+        <Border Grid.Row="4" Padding="12" Background="#23343B" CornerRadius="16">
+            <TextBlock x:Name="SaveStatusTextBlock" Foreground="White" FontSize="14" TextWrapping="Wrap"/>
         </Border>
     </Grid>
 </Window>

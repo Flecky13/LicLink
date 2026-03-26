@@ -178,7 +178,7 @@ public sealed class MainViewModel : ViewModelBase
         _logger.Info("Konfigurationszugang erfolgreich freigeschaltet.");
         OperationStatus = "Konfigurationsseite geoeffnet";
 
-        var configurationWindow = new ConfigurationWindow
+        var configurationWindow = new ConfigurationWindow(_config, _logger)
         {
             Owner = Application.Current.MainWindow
         };
@@ -219,3 +219,7 @@ public sealed class MainViewModel : ViewModelBase
         OpenConfigurationCommand.NotifyCanExecuteChanged();
     }
 }
+
+
+
+

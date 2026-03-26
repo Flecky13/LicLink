@@ -6,18 +6,54 @@ namespace LicLink.App.Services;
 
 public sealed class AppConfigLoader
 {
+    private static readonly JsonSerializerOptions SerializerOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        WriteIndented = true
+    };
+
     public AppConfig Load(string baseDirectory)
     {
-        var configPath = Path.Combine(baseDirectory, "appsettings.json");
-        if (!File.Exists(configPath))
+        EnsureConfigExists(baseDirectory);
+
+        var json = File.ReadAllText(GetConfigPath());
+        return JsonSerializer.Deserialize<AppConfig>(json, SerializerOptions) ?? new AppConfig();
+    }
+
+    public void Save(AppConfig config)
+    {
+        var configPath = GetConfigPath();
+        Directory.CreateDirectory(Path.GetDirectoryName(configPath)!);
+
+        var json = JsonSerializer.Serialize(config, SerializerOptions);
+        File.WriteAllText(configPath, json);
+    }
+
+    public string GetConfigPath()
+    {
+        var appDataDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "LicLink");
+        return Path.Combine(appDataDirectory, "appsettings.json");
+    }
+
+    private void EnsureConfigExists(string baseDirectory)
+    {
+        var configPath = GetConfigPath();
+        if (File.Exists(configPath))
         {
-            return new AppConfig();
+            return;
         }
 
-        var json = File.ReadAllText(configPath);
-        return JsonSerializer.Deserialize<AppConfig>(json, new JsonSerializerOptions
+        Directory.CreateDirectory(Path.GetDirectoryName(configPath)!);
+
+        var defaultConfigPath = Path.Combine(baseDirectory, "appsettings.json");
+        if (File.Exists(defaultConfigPath))
         {
-            PropertyNameCaseInsensitive = true
-        }) ?? new AppConfig();
+            File.Copy(defaultConfigPath, configPath, overwrite: false);
+            return;
+        }
+
+        Save(new AppConfig());
     }
 }
