@@ -22,6 +22,7 @@ public sealed class LicenseSection
     public string LicFileDirectory { get; set; } = @"C:\ProgramData\Siemens\LMS\Server Certificates";
     public int MaxLicenseNumber { get; set; } = 20;
     public string LmuToolPath { get; set; } = "lmutool.exe";
+    public bool StartAsAdmin { get; set; }
 }
 
 public sealed class WebsiteSection

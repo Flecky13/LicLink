@@ -6,6 +6,13 @@ namespace LicLink.App.ViewModels;
 
 public sealed class MainViewModel : ViewModelBase
 {
+    private enum RefreshOrigin
+    {
+        User,
+        Initialization,
+        Operation
+    }
+
     private readonly FileLogger _logger;
     private readonly NetworkService _networkService;
     private readonly LicenseService _licenseService;
@@ -39,7 +46,7 @@ public sealed class MainViewModel : ViewModelBase
         _systemStateService = systemStateService;
         _adminPasswordService = new AdminPasswordService();
 
-        RefreshCommand = new AsyncRelayCommand(RefreshAsync);
+        RefreshCommand = new AsyncRelayCommand(() => RefreshAsync(RefreshOrigin.User));
         ActivateLicenseCommand = new AsyncRelayCommand(ActivateLicenseAsync, () => IsConnected && !LicenseExists);
         DeactivateLicenseCommand = new AsyncRelayCommand(DeactivateLicenseAsync, () => LicenseExists);
         StartSimulationCommand = new RelayCommand(StartSimulation, () => _config.Website.Enabled && IsConnected && HasValidIp);
@@ -74,12 +81,23 @@ public sealed class MainViewModel : ViewModelBase
     public async Task InitializeAsync()
     {
         _logger.Info("Initialisierung gestartet.");
-        await RefreshAsync();
+        await RefreshAsync(RefreshOrigin.Initialization);
     }
 
-    private Task RefreshAsync()
+    private Task RefreshAsync(RefreshOrigin origin, bool setStatusMessage = true)
     {
-        _logger.Info("Aktualisieren geklickt: Status wird neu eingelesen.");
+        if (origin == RefreshOrigin.User)
+        {
+            _logger.Info("Aktualisieren geklickt: Status wird neu eingelesen.");
+        }
+        else if (origin == RefreshOrigin.Initialization)
+        {
+            _logger.Info("Initialer Status wird eingelesen.");
+        }
+        else
+        {
+            _logger.Info("Status wird nach Operation neu eingelesen.");
+        }
 
         var state = _networkService.GetDashboardState();
         var installedConnectionId = _licenseService.GetInstalledConnectionId();
@@ -110,7 +128,11 @@ public sealed class MainViewModel : ViewModelBase
 
         _logger.Info($"Refresh Ergebnis: Adapter='{AdapterName}', Status='{AdapterStatus}', IP='{IpAddress}', ConnectionId='{ConnectionId}', HasValidIp={HasValidIp}, LicenseExists={LicenseExists}, LicenseStatus='{LicenseStatus}', BacnetStatus='{BacnetStatus}'.");
 
-        OperationStatus = "Status aktualisiert";
+        if (setStatusMessage)
+        {
+            OperationStatus = "Status aktualisiert";
+        }
+
         UpdateCommandStates();
         return Task.CompletedTask;
     }
@@ -118,13 +140,13 @@ public sealed class MainViewModel : ViewModelBase
     private async Task ActivateLicenseAsync()
     {
         _logger.Info($"Aktion gestartet: Lizenz aktivieren. ConnectionId='{ConnectionId}', Adapter='{AdapterName}', IP='{IpAddress}'.");
-        await RunOperationAsync(() => _licenseService.ActivateAsync(ConnectionId, CancellationToken.None));
+        await RunLmuOperationAsync("Lizenz wird aktiviert. Bitte warten...", () => _licenseService.ActivateAsync(ConnectionId, CancellationToken.None));
     }
 
     private async Task DeactivateLicenseAsync()
     {
         _logger.Info("Aktion gestartet: Lizenz deaktivieren.");
-        await RunOperationAsync(() => _licenseService.DeactivateAsync(CancellationToken.None));
+        await RunLmuOperationAsync("Lizenz wird deaktiviert. Bitte warten...", () => _licenseService.DeactivateAsync(CancellationToken.None));
     }
 
     private void StartSimulation()
@@ -199,7 +221,40 @@ public sealed class MainViewModel : ViewModelBase
         OperationStatus = "Operation laeuft...";
         var result = await operation();
         ApplyOperationResult(result);
-        await RefreshAsync();
+        await RefreshAsync(RefreshOrigin.Operation, setStatusMessage: false);
+    }
+
+    private async Task RunLmuOperationAsync(string progressMessage, Func<Task<OperationResult>> operation)
+    {
+        var mainWindow = Application.Current.MainWindow;
+        ProcessingWindow? progressWindow = null;
+
+        try
+        {
+            OperationStatus = "LMU-Befehl laeuft...";
+
+            if (mainWindow is not null)
+            {
+                progressWindow = new ProcessingWindow(progressMessage);
+                mainWindow.Hide();
+                progressWindow.Show();
+                await Task.Yield();
+            }
+
+            var result = await operation();
+            ApplyOperationResult(result);
+            await RefreshAsync(RefreshOrigin.Operation, setStatusMessage: false);
+        }
+        finally
+        {
+            progressWindow?.Close();
+
+            if (mainWindow is not null)
+            {
+                mainWindow.Show();
+                mainWindow.Activate();
+            }
+        }
     }
 
     private void ApplyOperationResult(OperationResult result)
@@ -228,8 +283,4 @@ public sealed class MainViewModel : ViewModelBase
         OpenConfigurationCommand.NotifyCanExecuteChanged();
     }
 }
-
-
-
-
 

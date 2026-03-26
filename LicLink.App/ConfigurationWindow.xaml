@@ -181,6 +181,9 @@
 
                             <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="LmuToolPath"/>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding License.LmuToolPath, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+
+                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Start als Admin"/>
+                            <CheckBox Margin="0,4,0,0" IsChecked="{Binding License.StartAsAdmin, Mode=TwoWay}" Checked="PersistConfigurationOnChange" Unchecked="PersistConfigurationOnChange"/>
                         </StackPanel>
                     </Border>
 
@@ -199,3 +202,4 @@
         </Border>
     </Grid>
 </Window>
+

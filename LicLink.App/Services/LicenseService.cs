@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using System.ComponentModel;
 using System.IO;
+using System.Security.Principal;
 using System.Text.RegularExpressions;
 using LicLink.App.Models;
 
@@ -27,9 +29,10 @@ public sealed class LicenseService
             return null;
         }
 
-        var csvPath = ResolvePath(_config.License.CsvFile);
+        var csvPath = ResolveConfiguredPath(_config.License.CsvFile);
         if (!File.Exists(csvPath))
         {
+            _logger.Warn($"Lizenz-CSV nicht gefunden. {BuildPathContext()}.");
             return null;
         }
 
@@ -47,9 +50,10 @@ public sealed class LicenseService
 
     public IReadOnlyList<string> GetActivationIdsForConnectionId(string connectionId)
     {
-        var csvPath = ResolvePath(_config.License.CsvFile);
+        var csvPath = ResolveConfiguredPath(_config.License.CsvFile);
         if (!File.Exists(csvPath))
         {
+            _logger.Warn($"Lizenz-CSV nicht gefunden. {BuildPathContext()}.");
             return Array.Empty<string>();
         }
 
@@ -76,10 +80,19 @@ public sealed class LicenseService
 
     public async Task<OperationResult> ActivateAsync(string connectionId, CancellationToken cancellationToken)
     {
+        _logger.Info($"Lizenz aktivieren gestartet. ConnectionId='{connectionId}'. {BuildPathContext()}.");
+
+        var csvPath = ResolveConfiguredPath(_config.License.CsvFile);
+        if (!File.Exists(csvPath))
+        {
+            _logger.Error($"CSV-Datei fuer Lizenzaktivierung nicht gefunden. {BuildPathContext()}.");
+            return OperationResult.Failure($"CSV-Datei nicht gefunden: {csvPath}");
+        }
+
         var ids = GetActivationIdsForConnectionId(connectionId);
         if (ids.Count == 0)
         {
-            return OperationResult.Failure($"Keine Activation IDs fuer Verbindungs-ID {connectionId} gefunden.");
+            return OperationResult.Failure($"Keine Activation IDs fuer Verbindungs-ID {connectionId} in '{csvPath}' gefunden.");
         }
 
         return await ExecuteLmuAsync("/A:", ids, cancellationToken);
@@ -87,6 +100,8 @@ public sealed class LicenseService
 
     public Task<OperationResult> DeactivateAsync(CancellationToken cancellationToken)
     {
+        _logger.Info($"Lizenz deaktivieren gestartet. {BuildPathContext()}.");
+
         var ids = GetActiveIds();
         if (ids.Count == 0)
         {
@@ -98,6 +113,17 @@ public sealed class LicenseService
 
     private async Task<OperationResult> ExecuteLmuAsync(string operation, IReadOnlyList<string> ids, CancellationToken cancellationToken)
     {
+        var isElevated = IsRunningAsAdministrator();
+        var startAsAdmin = _config.License.StartAsAdmin;
+        _logger.Info($"LMU Start. LmuToolPath='{_config.License.LmuToolPath}', Operation='{operation}', IdCount={ids.Count}, IsElevated={isElevated}, StartAsAdmin={startAsAdmin}.");
+
+        return startAsAdmin
+            ? await ExecuteLmuElevatedAsync(operation, ids, cancellationToken)
+            : await ExecuteLmuCurrentTokenAsync(operation, ids, cancellationToken);
+    }
+
+    private async Task<OperationResult> ExecuteLmuCurrentTokenAsync(string operation, IReadOnlyList<string> ids, CancellationToken cancellationToken)
+    {
 
         var startInfo = new ProcessStartInfo
         {
@@ -106,7 +132,8 @@ public sealed class LicenseService
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
-            CreateNoWindow = true
+            CreateNoWindow = true,
+            WindowStyle = ProcessWindowStyle.Hidden
         };
 
         try
@@ -141,21 +168,86 @@ public sealed class LicenseService
         }
     }
 
+    private async Task<OperationResult> ExecuteLmuElevatedAsync(string operation, IReadOnlyList<string> ids, CancellationToken cancellationToken)
+    {
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = _config.License.LmuToolPath,
+            Arguments = $"{operation}{string.Join(",", ids)} /M:T",
+            UseShellExecute = true,
+            Verb = "runas",
+            WindowStyle = ProcessWindowStyle.Hidden
+        };
+
+        try
+        {
+            using var process = new Process { StartInfo = startInfo };
+            process.Start();
+            await process.WaitForExitAsync(cancellationToken);
+
+            _logger.Info($"LMU Elevated Rueckgabe: ExitCode={process.ExitCode}, StdOut='<nicht verfuegbar bei runas>', StdErr='<nicht verfuegbar bei runas>'.");
+
+            return process.ExitCode == 0
+                ? OperationResult.Success("Lizenzuebertragung erfolgreich (mit erhoehten Rechten).")
+                : OperationResult.Failure($"LMU mit erhoehten Rechten fehlgeschlagen. ExitCode {process.ExitCode}.");
+        }
+        catch (Win32Exception exception) when (exception.NativeErrorCode == 1223)
+        {
+            _logger.Warn("LMU runas wurde vom Benutzer abgebrochen (UAC abgelehnt).");
+            return OperationResult.Failure("Administratorfreigabe wurde abgebrochen.");
+        }
+        catch (Exception exception)
+        {
+            _logger.Error($"LMU runas fehlgeschlagen: {exception.Message}");
+            return OperationResult.Failure(exception.Message);
+        }
+    }
+
     private IReadOnlyList<string> GetInstalledLicenseFiles()
     {
-        if (!Directory.Exists(_config.License.LicFileDirectory))
+        var resolvedLicenseDirectory = ResolveConfiguredPath(_config.License.LicFileDirectory);
+        if (!Directory.Exists(resolvedLicenseDirectory))
         {
+            _logger.Warn($"Lizenzordner nicht gefunden. {BuildPathContext()}.");
             return Array.Empty<string>();
         }
 
-        return Directory.GetFiles(_config.License.LicFileDirectory, "*-ONLINE.lic", SearchOption.TopDirectoryOnly);
+        return Directory.GetFiles(resolvedLicenseDirectory, "*-ONLINE.lic", SearchOption.TopDirectoryOnly);
     }
 
-    private static string ResolvePath(string path)
+    private string BuildPathContext()
     {
-        return Path.IsPathRooted(path)
-            ? path
-            : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, path));
+        var resolvedCsvPath = ResolveConfiguredPath(_config.License.CsvFile);
+        var resolvedLicenseDirectory = ResolveConfiguredPath(_config.License.LicFileDirectory);
+
+        return $"CsvConfigured='{_config.License.CsvFile}', CsvResolved='{resolvedCsvPath}', LicenseDirConfigured='{_config.License.LicFileDirectory}', LicenseDirResolved='{resolvedLicenseDirectory}'";
+    }
+
+    private static string ResolveConfiguredPath(string configuredPath)
+    {
+        if (string.IsNullOrWhiteSpace(configuredPath))
+        {
+            return string.Empty;
+        }
+
+        var expandedPath = Environment.ExpandEnvironmentVariables(configuredPath.Trim());
+
+        return Path.IsPathRooted(expandedPath)
+            ? Path.GetFullPath(expandedPath)
+            : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, expandedPath));
+    }
+
+    private static bool IsRunningAsAdministrator()
+    {
+        try
+        {
+            using var identity = WindowsIdentity.GetCurrent();
+            var principal = new WindowsPrincipal(identity);
+            return principal.IsInRole(WindowsBuiltInRole.Administrator);
+        }
+        catch
+        {
+            return false;
+        }
     }
 }
-
