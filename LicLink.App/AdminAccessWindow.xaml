@@ -19,14 +19,14 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="#23343B" Text="Admin-Zugang"/>
+        <TextBlock x:Name="HeaderTextBlock" FontSize="24" FontWeight="SemiBold" Foreground="#23343B" Text="Admin-Zugang"/>
         <TextBlock x:Name="IntroTextBlock"
                    Grid.Row="1"
                    Margin="0,6,0,0"
                    Foreground="#5F6D6D"
                    TextWrapping="Wrap"/>
 
-        <TextBlock Grid.Row="2" Margin="0,10,0,3" Foreground="#5F6D6D" Text="Passwort"/>
+        <TextBlock x:Name="CurrentPasswordLabel" Grid.Row="2" Margin="0,10,0,3" Foreground="#5F6D6D" Text="Passwort"/>
         <PasswordBox Grid.Row="3" x:Name="CurrentPasswordBox" Height="28" Padding="8,3"/>
 
         <StackPanel x:Name="ChangePasswordPanel" Grid.Row="4" Visibility="Collapsed">

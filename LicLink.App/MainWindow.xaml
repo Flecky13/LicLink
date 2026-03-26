@@ -149,7 +149,6 @@
                                 <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="#23343B" Text="BACnet"/>
                                 <TextBlock Margin="0,8,0,14" Foreground="#5F6D6D" Text="Projektbezogene Einstellungen setzen." TextWrapping="Wrap"/>
                                 <Button Command="{Binding ApplyBacnetCommand}" Content="CC Settings setzen"/>
-                                <Button Style="{StaticResource MutedButtonStyle}" Command="{Binding ResetBacnetCommand}" Content="Auf Default setzen"/>
                             </StackPanel>
                         </Border>
 
@@ -173,3 +172,5 @@
         </Grid>
     </Grid>
 </Window>
+
+
