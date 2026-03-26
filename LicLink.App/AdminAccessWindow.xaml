@@ -1,0 +1,55 @@
+<Window x:Class="LicLink.App.AdminAccessWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Konfiguration entsperren"
+        Width="460"
+        Height="380"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F3EFE6">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="#23343B" Text="Admin-Zugang"/>
+        <TextBlock x:Name="IntroTextBlock"
+                   Grid.Row="1"
+                   Margin="0,6,0,0"
+                   Foreground="#5F6D6D"
+                   TextWrapping="Wrap"/>
+
+        <TextBlock Grid.Row="2" Margin="0,10,0,3" Foreground="#5F6D6D" Text="Passwort"/>
+        <PasswordBox Grid.Row="3" x:Name="CurrentPasswordBox" Height="28" Padding="8,3"/>
+
+        <StackPanel x:Name="ChangePasswordPanel" Grid.Row="4" Visibility="Collapsed">
+            <TextBlock Margin="0,10,0,3" Foreground="#5F6D6D" Text="Neues Passwort"/>
+            <PasswordBox x:Name="NewPasswordBox" Height="28" Padding="8,3"/>
+            <TextBlock Margin="0,8,0,3" Foreground="#5F6D6D" Text="Passwort bestaetigen"/>
+            <PasswordBox x:Name="ConfirmPasswordBox" Height="28" Padding="8,3"/>
+        </StackPanel>
+
+        <Border Grid.Row="6"
+                Margin="0,10,0,0"
+                Padding="8"
+                Background="#EAE6DD"
+                CornerRadius="12"
+                MinHeight="36">
+            <TextBlock x:Name="ErrorTextBlock"
+                       Foreground="#8A3B28"
+                       TextWrapping="Wrap"/>
+        </Border>
+
+        <StackPanel Grid.Row="7" Margin="0,10,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Width="108" Height="38" Margin="0,0,8,0" Padding="0" VerticalAlignment="Center" Click="Cancel_Click" Content="Abbrechen"/>
+            <Button x:Name="ConfirmButton" Width="132" Height="38" Margin="0" Padding="0" VerticalAlignment="Center" Background="#D9764A" Foreground="White" Click="Confirm_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -14,6 +14,7 @@ public sealed class MainViewModel : ViewModelBase
     private readonly BacnetService _bacnetService;
     private readonly SystemStateService _systemStateService;
     private readonly AppConfig _config;
+    private readonly AdminPasswordService _adminPasswordService;
 
     private string _adapterName = "-";
     private string _adapterStatus = "-";
@@ -36,6 +37,7 @@ public sealed class MainViewModel : ViewModelBase
         _networkDriveService = networkDriveService;
         _bacnetService = bacnetService;
         _systemStateService = systemStateService;
+        _adminPasswordService = new AdminPasswordService();
 
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
         ActivateLicenseCommand = new AsyncRelayCommand(ActivateLicenseAsync, () => IsConnected && !LicenseExists);
@@ -44,6 +46,7 @@ public sealed class MainViewModel : ViewModelBase
         ConnectDriveCommand = new AsyncRelayCommand(ConnectDriveAsync, () => _config.Unc.Enabled && IsConnected && HasValidIp);
         ApplyBacnetCommand = new AsyncRelayCommand(ApplyBacnetAsync, () => IsConnected && _config.Bacnet.Enabled);
         ResetBacnetCommand = new AsyncRelayCommand(ResetBacnetAsync, () => _config.Bacnet.Enabled);
+        OpenConfigurationCommand = new RelayCommand(OpenConfiguration);
     }
 
     public string AdapterName { get => _adapterName; private set => SetProperty(ref _adapterName, value); }
@@ -64,6 +67,7 @@ public sealed class MainViewModel : ViewModelBase
     public AsyncRelayCommand ConnectDriveCommand { get; }
     public AsyncRelayCommand ApplyBacnetCommand { get; }
     public AsyncRelayCommand ResetBacnetCommand { get; }
+    public RelayCommand OpenConfigurationCommand { get; }
 
     public async Task InitializeAsync()
     {
@@ -155,6 +159,33 @@ public sealed class MainViewModel : ViewModelBase
         await RunOperationAsync(() => _bacnetService.ResetToDefaultAsync(CancellationToken.None));
     }
 
+    private void OpenConfiguration()
+    {
+        _logger.Info("Aktion gestartet: Konfigurationsseite oeffnen.");
+
+        var dialog = new AdminAccessWindow(_adminPasswordService)
+        {
+            Owner = Application.Current.MainWindow
+        };
+
+        if (dialog.ShowDialog() != true)
+        {
+            _logger.Warn("Konfigurationszugang abgebrochen oder Authentifizierung fehlgeschlagen.");
+            OperationStatus = "Konfigurationszugang abgebrochen";
+            return;
+        }
+
+        _logger.Info("Konfigurationszugang erfolgreich freigeschaltet.");
+        OperationStatus = "Konfigurationsseite geoeffnet";
+
+        var configurationWindow = new ConfigurationWindow
+        {
+            Owner = Application.Current.MainWindow
+        };
+
+        configurationWindow.ShowDialog();
+    }
+
     private async Task RunOperationAsync(Func<Task<OperationResult>> operation)
     {
         OperationStatus = "Operation laeuft...";
@@ -185,5 +216,6 @@ public sealed class MainViewModel : ViewModelBase
         ConnectDriveCommand.NotifyCanExecuteChanged();
         ApplyBacnetCommand.NotifyCanExecuteChanged();
         ResetBacnetCommand.NotifyCanExecuteChanged();
+        OpenConfigurationCommand.NotifyCanExecuteChanged();
     }
 }

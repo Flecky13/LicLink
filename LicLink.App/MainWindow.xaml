@@ -96,10 +96,35 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <StackPanel>
-                        <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="#23343B" Text="Aktionen"/>
-                        <TextBlock Margin="0,6,0,0" Foreground="#5F6D6D" Text="Die neue GUI bildet die Kernablaeufe der AutoIt-App bereits in modularer Form ab."/>
-                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel>
+                            <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="#23343B" Text="Aktionen"/>
+                            <TextBlock Margin="0,6,0,0" Foreground="#5F6D6D" Text="Die neue GUI bildet die Kernablaeufe der AutoIt-App bereits in modularer Form ab."/>
+                        </StackPanel>
+
+                        <Button Grid.Column="1"
+                                Width="48"
+                                Height="48"
+                                Margin="12,0,0,0"
+                                Padding="0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Background="#EAE6DD"
+                                Foreground="#23343B"
+                                Command="{Binding OpenConfigurationCommand}"
+                                ToolTip="Konfiguration oeffnen">
+                            <TextBlock FontFamily="Segoe MDL2 Assets"
+                                       FontSize="18"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Text="&#xE713;"/>
+                        </Button>
+                    </Grid>
 
                     <UniformGrid Grid.Row="2" Columns="2">
                         <Border Margin="0,0,14,14" Padding="18" Background="#F7F2E8" CornerRadius="18">
