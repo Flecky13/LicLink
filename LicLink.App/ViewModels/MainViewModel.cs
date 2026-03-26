@@ -44,6 +44,7 @@ public sealed class MainViewModel : ViewModelBase
         DeactivateLicenseCommand = new AsyncRelayCommand(DeactivateLicenseAsync, () => LicenseExists);
         StartSimulationCommand = new RelayCommand(StartSimulation, () => _config.Website.Enabled && IsConnected && HasValidIp);
         ConnectDriveCommand = new AsyncRelayCommand(ConnectDriveAsync, () => _config.Unc.Enabled && IsConnected && HasValidIp);
+        DisconnectDriveCommand = new AsyncRelayCommand(DisconnectDriveAsync, () => _config.Unc.Enabled);
         ApplyBacnetCommand = new AsyncRelayCommand(ApplyBacnetAsync, () => IsConnected && _config.Bacnet.Enabled);
         ResetBacnetCommand = new AsyncRelayCommand(ResetBacnetAsync, () => _config.Bacnet.Enabled);
         OpenConfigurationCommand = new RelayCommand(OpenConfiguration);
@@ -65,6 +66,7 @@ public sealed class MainViewModel : ViewModelBase
     public AsyncRelayCommand DeactivateLicenseCommand { get; }
     public RelayCommand StartSimulationCommand { get; }
     public AsyncRelayCommand ConnectDriveCommand { get; }
+    public AsyncRelayCommand DisconnectDriveCommand { get; }
     public AsyncRelayCommand ApplyBacnetCommand { get; }
     public AsyncRelayCommand ResetBacnetCommand { get; }
     public RelayCommand OpenConfigurationCommand { get; }
@@ -147,6 +149,12 @@ public sealed class MainViewModel : ViewModelBase
         await RunOperationAsync(() => _networkDriveService.ConnectAsync(dialog.UserName, dialog.Password, CancellationToken.None));
     }
 
+    private async Task DisconnectDriveAsync()
+    {
+        _logger.Info($"Aktion gestartet: Netzlaufwerk trennen. Adapter='{AdapterName}', IP='{IpAddress}', UNC='{_config.Unc.Path}', Laufwerk='{_config.Unc.DriveLetter}'.");
+        await RunOperationAsync(() => _networkDriveService.DisconnectAsync(CancellationToken.None));
+    }
+
     private async Task ApplyBacnetAsync()
     {
         _logger.Info($"Aktion gestartet: BACnet anwenden. ConnectionId='{ConnectionId}', Adapter='{AdapterName}', IP='{IpAddress}'.");
@@ -214,6 +222,7 @@ public sealed class MainViewModel : ViewModelBase
         DeactivateLicenseCommand.NotifyCanExecuteChanged();
         StartSimulationCommand.NotifyCanExecuteChanged();
         ConnectDriveCommand.NotifyCanExecuteChanged();
+        DisconnectDriveCommand.NotifyCanExecuteChanged();
         ApplyBacnetCommand.NotifyCanExecuteChanged();
         ResetBacnetCommand.NotifyCanExecuteChanged();
         OpenConfigurationCommand.NotifyCanExecuteChanged();

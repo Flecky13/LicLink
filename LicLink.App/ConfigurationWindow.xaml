@@ -50,23 +50,23 @@
                             <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Allgemein"/>
                             <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Globale Pfade und Laufzeitparameter." TextWrapping="Wrap"/>
 
-                            <TextBlock Foreground="#5F6D6D" Text="Configs.LogDirectory"/>
+                            <TextBlock Foreground="#5F6D6D" Text="Log Directory"/>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Configs.LogDirectory, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
                         </StackPanel>
                     </Border>
 
                     <Border Margin="0,0,0,8" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Website"/>
+                            <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B"><Run Language="de-de" Text="Simulation"/></TextBlock>
                             <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Parameter fuer die Simulation per Browser." TextWrapping="Wrap"/>
 
-                            <TextBlock Foreground="#5F6D6D" Text="Website.Enabled"/>
+                            <TextBlock Foreground="#5F6D6D"><Run Language="de-de" Text="E"/><Run Text="nabled"/></TextBlock>
                             <CheckBox Margin="0,4,0,0" IsChecked="{Binding Website.Enabled, Mode=TwoWay}" Checked="PersistConfigurationOnChange" Unchecked="PersistConfigurationOnChange"/>
 
-                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Website.Url"/>
+                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Url"/>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Website.Url, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
 
-                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Website.WindowSize"/>
+                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Language="de-de" Text="Fenster Grösse"/></TextBlock>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Website.WindowSize, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
                         </StackPanel>
                     </Border>
@@ -103,13 +103,13 @@
                             <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Netzwerk"/>
                             <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Adapter- und Netzwerkvorgaben fuer die Dashboard-Logik." TextWrapping="Wrap"/>
 
-                            <TextBlock Foreground="#5F6D6D" Text="Network.AdapterName"/>
+                            <TextBlock Foreground="#5F6D6D" Text="Adapter Name für Verbindung mit Netzwerk"/>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Network.AdapterName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
 
-                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Network.ValidNetwork"/>
+                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Language="de-de" Text="Erwartetes "/><Run Text="Netzwerk"/></TextBlock>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Network.ValidNetwork, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
 
-                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Network.FirstAdress3Oct"/>
+                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Erste Oct3 Zahl zur berechnung der Conection ID"/>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Network.FirstAdress3Oct, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, NotifyOnValidationError=True}" LostFocus="PersistConfigurationOnChange"/>
                         </StackPanel>
                     </Border>
@@ -119,16 +119,16 @@
                             <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="UNC"/>
                             <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Netzlaufwerk und Standardbenutzer fuer die Verbindung." TextWrapping="Wrap"/>
 
-                            <TextBlock Foreground="#5F6D6D" Text="Unc.Enabled"/>
+                            <TextBlock Foreground="#5F6D6D" Text="Enabled"/>
                             <CheckBox Margin="0,4,0,0" IsChecked="{Binding Unc.Enabled, Mode=TwoWay}" Checked="PersistConfigurationOnChange" Unchecked="PersistConfigurationOnChange"/>
 
-                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Unc.Path"/>
+                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Text="Unc"/><Run Text=" "/><Run Text="Path"/></TextBlock>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Unc.Path, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
 
-                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Unc.DriveLetter"/>
+                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Text="Unc"/><Run Language="de-de" Text=" "/><Run Text="DriveLetter"/></TextBlock>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Unc.DriveLetter, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
 
-                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Unc.DefaultUserName"/>
+                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Text="Unc"/><Run Language="de-de" Text=" "/><Run Text="DefaultUserName"/></TextBlock>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Unc.DefaultUserName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
                         </StackPanel>
                     </Border>
@@ -158,7 +158,7 @@
                         <StackPanel>
                             <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Admin"/>
                             <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Geschuetzte Aktionen fuer Wartung und Service." TextWrapping="Wrap"/>
-                            <Button Height="34" Margin="0,0,0,8" Padding="0" Click="ChangePassword_Click" Content="Passwort aendern"/>
+                            <Button Height="34" Margin="0,0,0,8" Padding="0" Click="ChangePassword_Click" Content="Passwort ändern"/>
                             <Button Height="34" Margin="0,0,0,8" Padding="0" Click="ResetBacnetDefaults_Click" Content="BACnet Default setzen"/>
                             <Button Height="34" Margin="0,0,0,8" Padding="0" Click="SetLicense_Click" Content="Lizenz setzen"/>
                             <Button Height="34" Margin="0" Padding="0" Click="RemoveBrokenLicense_Click" Content="Fehl-Lizenzierung entfernen"/>
@@ -170,16 +170,16 @@
                             <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Lizenz"/>
                             <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Dateien und LMU-Werkzeug fuer die Lizenzverwaltung." TextWrapping="Wrap"/>
 
-                            <TextBlock Foreground="#5F6D6D" Text="License.CsvFile"/>
+                            <TextBlock Foreground="#5F6D6D"><Run Text="CsvFile"/><Run Language="de-de" Text=" mit Lizenzen"/></TextBlock>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding License.CsvFile, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
 
-                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="License.LicFileDirectory"/>
+                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Language="de-de" Text="Speicher oder der Lizenz Csv"/></TextBlock>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding License.LicFileDirectory, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
 
-                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="License.MaxLicenseNumber"/>
+                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Text="Max"/><Run Language="de-de" Text=" "/><Run Text="License"/><Run Language="de-de" Text=" "/><Run Text="Number"/></TextBlock>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding License.MaxLicenseNumber, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, NotifyOnValidationError=True}" LostFocus="PersistConfigurationOnChange"/>
 
-                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="License.LmuToolPath"/>
+                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="LmuToolPath"/>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding License.LmuToolPath, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
                         </StackPanel>
                     </Border>

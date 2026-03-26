@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="LicLink"
+        Title="LicLink - by Pedro"
         Icon="/Bilder/Toolicon.png"
         Width="1220"
         Height="840"
@@ -157,6 +157,7 @@
                                 <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="#23343B" Text="Netzlaufwerk"/>
                                 <TextBlock Margin="0,8,0,14" Foreground="#5F6D6D" Text="Verbindung zum Netzlaufwerk herstellen." TextWrapping="Wrap"/>
                                 <Button Command="{Binding ConnectDriveCommand}" Content="Laufwerk verbinden"/>
+                                <Button Style="{StaticResource MutedButtonStyle}" Command="{Binding DisconnectDriveCommand}" Content="Laufwerk trennen"/>
                             </StackPanel>
                         </Border>
                     </UniformGrid>
@@ -172,5 +173,7 @@
         </Grid>
     </Grid>
 </Window>
+
+
 
 
