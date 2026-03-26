@@ -13,7 +13,6 @@ public sealed class AppConfig
 
 public sealed class ConfigSection
 {
-    public bool RunAsAdministrator { get; init; }
     public string LogDirectory { get; init; } = @"C:\Temp\AcadTools\LicLink";
 }
 
@@ -64,3 +63,5 @@ public sealed class DefaultSection
     public int Udp1 { get; init; } = 47808;
     public int Udp2 { get; init; } = 47809;
 }
+
+

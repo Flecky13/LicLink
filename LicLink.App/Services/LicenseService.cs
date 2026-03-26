@@ -98,10 +98,6 @@ public sealed class LicenseService
 
     private async Task<OperationResult> ExecuteLmuAsync(string operation, IReadOnlyList<string> ids, CancellationToken cancellationToken)
     {
-        if (_config.Configs.RunAsAdministrator)
-        {
-            _logger.Warn("RunAsAdministrator ist gesetzt. Die C#-Version erwartet dafuer einen bereits elevated gestarteten Prozess.");
-        }
 
         var startInfo = new ProcessStartInfo
         {
@@ -162,3 +158,4 @@ public sealed class LicenseService
             : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, path));
     }
 }
+
