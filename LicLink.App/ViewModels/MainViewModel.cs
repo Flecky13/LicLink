@@ -69,6 +69,9 @@ public sealed class MainViewModel : ViewModelBase
     public bool HasValidIp { get => _hasValidIp; private set => SetProperty(ref _hasValidIp, value); }
     public bool LicenseExists { get => _licenseExists; private set => SetProperty(ref _licenseExists, value); }
     public bool IsProjectServiceActive { get => _isProjectServiceActive; private set => SetProperty(ref _isProjectServiceActive, value); }
+    public bool IsSimulationAreaEnabled => _config.Website.Enabled;
+    public bool IsBacnetAreaEnabled => _config.Bacnet.Enabled;
+    public bool IsUncAreaEnabled => _config.Unc.Enabled;
 
     public AsyncRelayCommand RefreshCommand { get; }
     public AsyncRelayCommand ActivateLicenseCommand { get; }
@@ -84,6 +87,11 @@ public sealed class MainViewModel : ViewModelBase
     {
         _logger.Info("Initialisierung gestartet.");
         await RefreshAsync(RefreshOrigin.Initialization);
+    }
+
+    public Task RefreshOnMainWindowActivatedAsync()
+    {
+        return RefreshAsync(RefreshOrigin.Initialization, setStatusMessage: false);
     }
 
     private Task RefreshAsync(RefreshOrigin origin, bool setStatusMessage = true)
@@ -135,6 +143,10 @@ public sealed class MainViewModel : ViewModelBase
         {
             OperationStatus = "Status aktualisiert";
         }
+
+        RaisePropertyChanged(nameof(IsSimulationAreaEnabled));
+        RaisePropertyChanged(nameof(IsBacnetAreaEnabled));
+        RaisePropertyChanged(nameof(IsUncAreaEnabled));
 
         UpdateCommandStates();
         return Task.CompletedTask;

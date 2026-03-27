@@ -47,16 +47,6 @@
                 <StackPanel Grid.Column="0">
                     <Border Margin="0,0,0,8" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Allgemein"/>
-                            <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Globale Pfade und Laufzeitparameter." TextWrapping="Wrap"/>
-
-                            <TextBlock Foreground="#5F6D6D" Text="Log Directory"/>
-                            <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Configs.LogDirectory, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Margin="0,0,0,8" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
-                        <StackPanel>
                             <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B"><Run Language="de-de" Text="Simulation"/></TextBlock>
                             <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Parameter fuer die Simulation per Browser." TextWrapping="Wrap"/>
 
@@ -95,6 +85,16 @@
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Bacnet.WccoactrlCommand, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
                         </StackPanel>
                     </Border>
+
+                    <Border Margin="0,8,0,0" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Allgemein"/>
+                            <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Globale Pfade und Laufzeitparameter." TextWrapping="Wrap"/>
+
+                            <TextBlock Foreground="#5F6D6D" Text="Log Directory"/>
+                            <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Configs.LogDirectory, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2">
@@ -114,25 +114,6 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Margin="0,0,0,8" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
-                        <StackPanel>
-                            <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="UNC"/>
-                            <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Netzlaufwerk und Standardbenutzer fuer die Verbindung." TextWrapping="Wrap"/>
-
-                            <TextBlock Foreground="#5F6D6D" Text="Enabled"/>
-                            <CheckBox Margin="0,4,0,0" IsChecked="{Binding Unc.Enabled, Mode=TwoWay}" Checked="PersistConfigurationOnChange" Unchecked="PersistConfigurationOnChange"/>
-
-                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Text="Unc"/><Run Text=" "/><Run Text="Path"/></TextBlock>
-                            <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Unc.Path, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
-
-                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Text="Unc"/><Run Language="de-de" Text=" "/><Run Text="DriveLetter"/></TextBlock>
-                            <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Unc.DriveLetter, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
-
-                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Text="Unc"/><Run Language="de-de" Text=" "/><Run Text="DefaultUserName"/></TextBlock>
-                            <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Unc.DefaultUserName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
-                        </StackPanel>
-                    </Border>
-
                     <Border Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
                         <StackPanel>
                             <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Defaults"/>
@@ -149,6 +130,25 @@
 
                             <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Defaults.Udp2"/>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Defaults.Udp2, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, NotifyOnValidationError=True}" LostFocus="PersistConfigurationOnChange"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Margin="0,8,0,0" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="UNC"/>
+                            <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Netzlaufwerk und Standardbenutzer fuer die Verbindung." TextWrapping="Wrap"/>
+
+                            <TextBlock Foreground="#5F6D6D" Text="Enabled"/>
+                            <CheckBox Margin="0,4,0,0" IsChecked="{Binding Unc.Enabled, Mode=TwoWay}" Checked="PersistConfigurationOnChange" Unchecked="PersistConfigurationOnChange"/>
+
+                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Text="Unc"/><Run Text=" "/><Run Text="Path"/></TextBlock>
+                            <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Unc.Path, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+
+                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Text="Unc"/><Run Language="de-de" Text=" "/><Run Text="DriveLetter"/></TextBlock>
+                            <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Unc.DriveLetter, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+
+                            <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Text="Unc"/><Run Language="de-de" Text=" "/><Run Text="DefaultUserName"/></TextBlock>
+                            <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Unc.DefaultUserName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>

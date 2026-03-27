@@ -143,7 +143,7 @@
                         </Border>
 
                         <Border Margin="0,0,0,14" Padding="18" Background="#E9F1EF" CornerRadius="18">
-                            <StackPanel>
+                            <StackPanel IsEnabled="{Binding IsSimulationAreaEnabled}">
                                 <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="#23343B" Text="Simulation"/>
                                 <TextBlock Margin="0,8,0,14" Foreground="#5F6D6D" Text="Simulation der Zielumgebung starten." TextWrapping="Wrap"/>
                                 <Button Command="{Binding StartSimulationCommand}" Content="Simulation starten"/>
@@ -151,7 +151,7 @@
                         </Border>
 
                         <Border Margin="0,0,14,0" Padding="18" Background="#F6E7DB" CornerRadius="18">
-                            <StackPanel>
+                            <StackPanel IsEnabled="{Binding IsBacnetAreaEnabled}">
                                 <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="#23343B" Text="BACnet"/>
                                 <TextBlock Margin="0,8,0,14" Foreground="#5F6D6D" Text="Projektbezogene Einstellungen setzen." TextWrapping="Wrap"/>
                                 <Button Command="{Binding ApplyBacnetCommand}" Content="CC Settings setzen"/>
@@ -159,7 +159,7 @@
                         </Border>
 
                         <Border Padding="18" Background="#EAE6DD" CornerRadius="18">
-                            <StackPanel>
+                            <StackPanel IsEnabled="{Binding IsUncAreaEnabled}">
                                 <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="#23343B" Text="Netzlaufwerk"/>
                                 <TextBlock Margin="0,8,0,14" Foreground="#5F6D6D" Text="Verbindung zum Netzlaufwerk herstellen." TextWrapping="Wrap"/>
                                 <Button Command="{Binding ConnectDriveCommand}" Content="Laufwerk verbinden"/>
