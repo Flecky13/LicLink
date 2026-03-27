@@ -189,13 +189,15 @@ public sealed class MainViewModel : ViewModelBase
         await RunOperationAsync(() => _bacnetService.ResetToDefaultAsync(CancellationToken.None));
     }
 
-    private void OpenConfiguration()
+    private async void OpenConfiguration()
     {
         _logger.Info("Aktion gestartet: Konfigurationsseite oeffnen.");
 
+        var mainWindow = Application.Current.MainWindow;
+
         var dialog = new AdminAccessWindow(_adminPasswordService)
         {
-            Owner = Application.Current.MainWindow
+            Owner = mainWindow
         };
 
         if (dialog.ShowDialog() != true)
@@ -208,12 +210,70 @@ public sealed class MainViewModel : ViewModelBase
         _logger.Info("Konfigurationszugang erfolgreich freigeschaltet.");
         OperationStatus = "Konfigurationsseite geoeffnet";
 
-        var configurationWindow = new ConfigurationWindow(_config, _logger, _bacnetService, _adminPasswordService, _licenseService)
-        {
-            Owner = Application.Current.MainWindow
-        };
+        string? configStatusMessage = null;
 
-        configurationWindow.ShowDialog();
+        try
+        {
+            mainWindow?.Hide();
+
+            while (true)
+            {
+                var configurationWindow = new ConfigurationWindow(_config, _logger, _bacnetService, _adminPasswordService, _licenseService, configStatusMessage)
+                {
+                    Owner = mainWindow
+                };
+
+                configStatusMessage = null;
+                configurationWindow.ShowDialog();
+
+                if (!configurationWindow.ReopenAfterLicenseActivation || configurationWindow.RequestedLicenseNumber is null)
+                {
+                    break;
+                }
+
+                var selectedLicenseNumber = configurationWindow.RequestedLicenseNumber.Value;
+                var activationResult = await RunLmuOperationFromConfigurationAsync(selectedLicenseNumber, CancellationToken.None);
+                configStatusMessage = activationResult.Message;
+
+                if (activationResult.IsSuccess)
+                {
+                    _logger.Info($"Lizenz gesetzt aus Konfigurationsseite: {activationResult.Message}");
+                }
+                else
+                {
+                    _logger.Warn($"Lizenz setzen aus Konfigurationsseite fehlgeschlagen: {activationResult.Message}");
+                }
+            }
+        }
+        finally
+        {
+            mainWindow?.Show();
+            mainWindow?.Activate();
+        }
+    }
+
+    private async Task<OperationResult> RunLmuOperationFromConfigurationAsync(int licenseNumber, CancellationToken cancellationToken)
+    {
+        var mainWindow = Application.Current.MainWindow;
+        ProcessingWindow? progressWindow = null;
+
+        try
+        {
+            mainWindow?.Hide();
+            progressWindow = new ProcessingWindow("Lizenz wird aktiviert. Bitte warten...")
+            {
+                WindowStartupLocation = WindowStartupLocation.CenterScreen
+            };
+            progressWindow.Show();
+            await Task.Yield();
+
+            return await _licenseService.ActivateAsync(licenseNumber.ToString(), cancellationToken);
+        }
+        finally
+        {
+            progressWindow?.Close();
+            mainWindow?.Hide();
+        }
     }
 
     private async Task RunOperationAsync(Func<Task<OperationResult>> operation)

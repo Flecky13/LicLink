@@ -13,20 +13,27 @@ public partial class ConfigurationWindow : Window
     private readonly BacnetService _bacnetService;
     private readonly AdminPasswordService _adminPasswordService;
     private readonly LicenseService _licenseService;
+    private readonly string? _initialStatusMessage;
 
-    public ConfigurationWindow(AppConfig config, FileLogger logger, BacnetService bacnetService, AdminPasswordService adminPasswordService, LicenseService licenseService)
+    public ConfigurationWindow(AppConfig config, FileLogger logger, BacnetService bacnetService, AdminPasswordService adminPasswordService, LicenseService licenseService, string? initialStatusMessage = null)
     {
         _config = config;
         _logger = logger;
         _bacnetService = bacnetService;
         _adminPasswordService = adminPasswordService;
         _licenseService = licenseService;
+        _initialStatusMessage = initialStatusMessage;
         _configLoader = new AppConfigLoader();
 
         InitializeComponent();
         DataContext = _config;
-        SaveStatusTextBlock.Text = "Aenderungen werden automatisch gespeichert.";
+        SaveStatusTextBlock.Text = string.IsNullOrWhiteSpace(_initialStatusMessage)
+            ? "Aenderungen werden automatisch gespeichert."
+            : _initialStatusMessage;
     }
+
+    public bool ReopenAfterLicenseActivation { get; private set; }
+    public int? RequestedLicenseNumber { get; private set; }
 
     private void PersistConfigurationOnChange(object sender, RoutedEventArgs e)
     {
@@ -82,7 +89,24 @@ public partial class ConfigurationWindow : Window
 
     private void SetLicense_Click(object sender, RoutedEventArgs e)
     {
-        SaveStatusTextBlock.Text = "Lizenz setzen ist noch nicht definiert.";
+        var dialog = new LicenseSelectionWindow(_config.License.MaxLicenseNumber)
+        {
+            Owner = this
+        };
+
+        if (dialog.ShowDialog() != true)
+        {
+            SaveStatusTextBlock.Text = "Lizenz setzen abgebrochen.";
+            _logger?.Info("Lizenz setzen wurde abgebrochen.");
+            return;
+        }
+
+        SaveStatusTextBlock.Text = "Lizenz wird aktiviert...";
+        _logger?.Info($"Lizenz setzen gestartet. Ausgewaehlte Lizenznummer='{dialog.SelectedLicenseNumber}'.");
+
+        RequestedLicenseNumber = dialog.SelectedLicenseNumber;
+        ReopenAfterLicenseActivation = true;
+        Close();
     }
 
     private void RemoveBrokenLicense_Click(object sender, RoutedEventArgs e)

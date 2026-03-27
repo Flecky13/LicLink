@@ -1,0 +1,78 @@
+<Window x:Class="LicLink.App.LicenseSelectionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Lizenz setzen"
+        Width="420"
+        SizeToContent="Height"
+        MinHeight="240"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F3EFE6">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock FontSize="24"
+                   FontWeight="SemiBold"
+                   Foreground="#23343B"
+                   Text="Lizenz setzen"/>
+
+        <TextBlock Grid.Row="1"
+                   Margin="0,8,0,0"
+                   Foreground="#5F6D6D"
+                   TextWrapping="Wrap"
+                   Text="Welche Lizenz soll aktiviert werden? Bitte eine Nummer von 1 bis zur maximalen Lizenzanzahl eingeben."/>
+
+        <StackPanel Grid.Row="2" Margin="0,18,0,0">
+            <TextBlock Foreground="#5F6D6D"
+                       Text="Lizenznummer"/>
+            <TextBox x:Name="LicenseNumberTextBox"
+                     Margin="0,6,0,0"
+                     Height="34"
+                     Padding="10,6"
+                     VerticalContentAlignment="Center"/>
+            <TextBlock x:Name="RangeTextBlock"
+                       Margin="0,8,0,0"
+                       Foreground="#5F6D6D"/>
+        </StackPanel>
+
+        <Border Grid.Row="3"
+                Margin="0,16,0,0"
+                Padding="10"
+                Background="#EAE6DD"
+                CornerRadius="12"
+                MinHeight="40">
+            <TextBlock x:Name="ErrorTextBlock"
+                       Foreground="#8A3B28"
+                       TextWrapping="Wrap"/>
+        </Border>
+
+        <Grid Grid.Row="4"
+              Margin="0,20,0,0"
+              HorizontalAlignment="Right">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="110"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Height="38"
+                    Padding="0"
+                    Click="Cancel_Click"
+                    Content="Abbrechen"/>
+            <Button Grid.Column="2"
+                    Height="38"
+                    Padding="0"
+                    Background="#D9764A"
+                    Foreground="White"
+                    Click="Confirm_Click"
+                    Content="Aktivieren"/>
+        </Grid>
+    </Grid>
+</Window>
