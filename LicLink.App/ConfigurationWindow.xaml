@@ -172,12 +172,13 @@
 
                             <TextBlock Foreground="#5F6D6D"><Run Text="CsvFile"/><Run Language="de-de" Text=" mit Lizenzen"/></TextBlock>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding License.CsvFile, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
+                            <Button Height="34" Margin="0,8,0,0" Padding="0" Click="ImportLicenses_Click" Content="Lizenzen Importieren"/>
 
                             <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Language="de-de" Text="Speicher oder der Lizenz Csv"/></TextBlock>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding License.LicFileDirectory, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
 
                             <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Text="Max"/><Run Language="de-de" Text=" "/><Run Text="License"/><Run Language="de-de" Text=" "/><Run Text="Number"/></TextBlock>
-                            <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding License.MaxLicenseNumber, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, NotifyOnValidationError=True}" LostFocus="PersistConfigurationOnChange"/>
+                            <TextBox x:Name="MaxLicenseNumberTextBox" Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding License.MaxLicenseNumber, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, NotifyOnValidationError=True}" LostFocus="PersistConfigurationOnChange"/>
 
                             <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="LmuToolPath"/>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding License.LmuToolPath, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
