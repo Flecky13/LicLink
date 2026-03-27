@@ -12,13 +12,15 @@ public partial class ConfigurationWindow : Window
     private readonly FileLogger? _logger;
     private readonly BacnetService _bacnetService;
     private readonly AdminPasswordService _adminPasswordService;
+    private readonly LicenseService _licenseService;
 
-    public ConfigurationWindow(AppConfig config, FileLogger logger, BacnetService bacnetService, AdminPasswordService adminPasswordService)
+    public ConfigurationWindow(AppConfig config, FileLogger logger, BacnetService bacnetService, AdminPasswordService adminPasswordService, LicenseService licenseService)
     {
         _config = config;
         _logger = logger;
         _bacnetService = bacnetService;
         _adminPasswordService = adminPasswordService;
+        _licenseService = licenseService;
         _configLoader = new AppConfigLoader();
 
         InitializeComponent();
@@ -85,7 +87,29 @@ public partial class ConfigurationWindow : Window
 
     private void RemoveBrokenLicense_Click(object sender, RoutedEventArgs e)
     {
-        SaveStatusTextBlock.Text = "Fehl-Lizenzierung entfernen ist noch nicht definiert.";
+        var confirmationDialog = new LicenseDeletionConfirmationWindow
+        {
+            Owner = this
+        };
+
+        if (confirmationDialog.ShowDialog() != true)
+        {
+            SaveStatusTextBlock.Text = "Loeschen abgebrochen.";
+            _logger?.Info("Fehl-Lizenzierung entfernen wurde abgebrochen.");
+            return;
+        }
+
+        var result = _licenseService.RemoveBrokenLicenses();
+        SaveStatusTextBlock.Text = result.Message;
+
+        if (result.IsSuccess)
+        {
+            _logger?.Info($"Fehl-Lizenzierung entfernt: {result.Message}");
+            return;
+        }
+
+        _logger?.Warn($"Fehl-Lizenzierung konnte nicht entfernt werden: {result.Message}");
+        MessageBox.Show(this, result.Message, "Fehl-Lizenzierung entfernen", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private void Close_Click(object sender, RoutedEventArgs e)
@@ -93,4 +117,3 @@ public partial class ConfigurationWindow : Window
         Close();
     }
 }
-

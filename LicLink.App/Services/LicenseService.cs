@@ -111,6 +111,32 @@ public sealed class LicenseService
         return ExecuteLmuAsync("/RA:", ids, cancellationToken);
     }
 
+    public OperationResult RemoveBrokenLicenses()
+    {
+        var licenseFiles = GetInstalledLicenseFiles();
+        if (licenseFiles.Count == 0)
+        {
+            _logger.Info($"Keine ONLINE-Lizenzdateien zum Loeschen gefunden. {BuildPathContext()}.");
+            return OperationResult.Success("Keine ONLINE-Lizenzdateien gefunden.");
+        }
+
+        try
+        {
+            foreach (var licenseFile in licenseFiles)
+            {
+                File.Delete(licenseFile);
+                _logger.Info($"ONLINE-Lizenzdatei geloescht: '{licenseFile}'.");
+            }
+
+            return OperationResult.Success($"{licenseFiles.Count} ONLINE-Lizenzdatei(en) geloescht.");
+        }
+        catch (Exception exception)
+        {
+            _logger.Error($"Loeschen der ONLINE-Lizenzdateien fehlgeschlagen: {exception.Message}");
+            return OperationResult.Failure($"Loeschen fehlgeschlagen: {exception.Message}");
+        }
+    }
+
     private async Task<OperationResult> ExecuteLmuAsync(string operation, IReadOnlyList<string> ids, CancellationToken cancellationToken)
     {
         var isElevated = IsRunningAsAdministrator();

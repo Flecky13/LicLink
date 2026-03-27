@@ -1,0 +1,94 @@
+<Window x:Class="LicLink.App.LicenseDeletionConfirmationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Fehl-Lizenzierung entfernen"
+        Width="520"
+        SizeToContent="Height"
+        MinHeight="280"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F3EFE6">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal">
+            <Border Width="48"
+                    Height="48"
+                    Background="#D9764A"
+                    CornerRadius="24"
+                    VerticalAlignment="Top">
+                <TextBlock HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           FontSize="28"
+                           FontWeight="Bold"
+                           Foreground="White"
+                           Text="!"/>
+            </Border>
+
+            <StackPanel Margin="14,0,0,0">
+                <TextBlock FontSize="24"
+                           FontWeight="SemiBold"
+                           Foreground="#23343B"
+                           Text="Wichtig"/>
+                <TextBlock Margin="0,4,0,0"
+                           Foreground="#5F6D6D"
+                           Text="Sollen die Lizenzdatein Wirklich gelöscht werden"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                Margin="0,18,0,0"
+                Padding="16"
+                Background="#EAE6DD"
+                CornerRadius="16">
+            <StackPanel>
+                <TextBlock Foreground="#23343B"
+                           Text="hiermit werden alle Lizenzdateien Gelöscht"
+                           TextWrapping="Wrap"/>
+                <TextBlock Margin="0,10,0,0"
+                           Foreground="#8A3B28"
+                           FontWeight="SemiBold"
+                           Text="Prüfen Sie bevor Sie die Lizenzen einfach löschen ob eine Rückgabe mit dem LMU möglich ist"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Grid.Row="2"
+                   Margin="0,16,0,0"
+                   Foreground="#5F6D6D"
+                   Text="Diese Aktion kann nicht rückgängig gemacht werden."
+                   TextWrapping="Wrap"/>
+
+        <Grid Grid.Row="4"
+              Margin="0,22,0,0"
+              HorizontalAlignment="Right">
+            <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="110"/>
+            <ColumnDefinition Width="10"/>
+            <ColumnDefinition Width="110"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                Height="38"
+                Padding="0"
+                VerticalAlignment="Center"
+                Click="Cancel_Click"
+                Content="Abbrechen"/>
+            <Button Grid.Column="2"
+                Height="38"
+                Padding="0"
+                VerticalAlignment="Center"
+                Background="#D9764A"
+                Foreground="White"
+                Click="Confirm_Click"
+                Content="Löschen"/>
+        </Grid>
+    </Grid>
+</Window>
