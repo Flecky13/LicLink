@@ -33,6 +33,7 @@ public sealed class MainViewModel : ViewModelBase
     private bool _isConnected;
     private bool _hasValidIp;
     private bool _licenseExists;
+    private bool _isProjectServiceActive;
 
     public MainViewModel(AppConfig config, FileLogger logger, NetworkService networkService, LicenseService licenseService, SimulationService simulationService, NetworkDriveService networkDriveService, BacnetService bacnetService, SystemStateService systemStateService)
     {
@@ -52,8 +53,8 @@ public sealed class MainViewModel : ViewModelBase
         StartSimulationCommand = new RelayCommand(StartSimulation, () => _config.Website.Enabled && IsConnected && HasValidIp);
         ConnectDriveCommand = new AsyncRelayCommand(ConnectDriveAsync, () => _config.Unc.Enabled && IsConnected && HasValidIp);
         DisconnectDriveCommand = new AsyncRelayCommand(DisconnectDriveAsync, () => _config.Unc.Enabled);
-        ApplyBacnetCommand = new AsyncRelayCommand(ApplyBacnetAsync, () => IsConnected && _config.Bacnet.Enabled);
-        ResetBacnetCommand = new AsyncRelayCommand(ResetBacnetAsync, () => _config.Bacnet.Enabled);
+        ApplyBacnetCommand = new AsyncRelayCommand(ApplyBacnetAsync, () => IsConnected && _config.Bacnet.Enabled && IsProjectServiceActive);
+        ResetBacnetCommand = new AsyncRelayCommand(ResetBacnetAsync, () => _config.Bacnet.Enabled && IsProjectServiceActive);
         OpenConfigurationCommand = new RelayCommand(OpenConfiguration);
     }
 
@@ -67,6 +68,7 @@ public sealed class MainViewModel : ViewModelBase
     public bool IsConnected { get => _isConnected; private set => SetProperty(ref _isConnected, value); }
     public bool HasValidIp { get => _hasValidIp; private set => SetProperty(ref _hasValidIp, value); }
     public bool LicenseExists { get => _licenseExists; private set => SetProperty(ref _licenseExists, value); }
+    public bool IsProjectServiceActive { get => _isProjectServiceActive; private set => SetProperty(ref _isProjectServiceActive, value); }
 
     public AsyncRelayCommand RefreshCommand { get; }
     public AsyncRelayCommand ActivateLicenseCommand { get; }
@@ -111,6 +113,7 @@ public sealed class MainViewModel : ViewModelBase
         IsConnected = state.IsConnected;
         HasValidIp = state.HasValidIp;
         LicenseExists = licenseExists;
+        IsProjectServiceActive = bacnetAvailable;
         BacnetStatus = bacnetAvailable ? "Projektservice aktiv" : "Projektservice nicht aktiv";
 
         if (!licenseExists)
@@ -218,7 +221,7 @@ public sealed class MainViewModel : ViewModelBase
 
             while (true)
             {
-                var configurationWindow = new ConfigurationWindow(_config, _logger, _bacnetService, _adminPasswordService, _licenseService, configStatusMessage)
+                var configurationWindow = new ConfigurationWindow(_config, _logger, _bacnetService, _adminPasswordService, _licenseService, _systemStateService, configStatusMessage)
                 {
                     Owner = mainWindow
                 };

@@ -14,10 +14,25 @@ public sealed class AppConfigLoader
 
     public AppConfig Load(string baseDirectory)
     {
-        EnsureConfigExists(baseDirectory);
+        var appDataConfigPath = GetConfigPath();
+        var defaultConfigPath = Path.Combine(baseDirectory, "appsettings.json");
 
-        var json = File.ReadAllText(GetConfigPath());
-        return JsonSerializer.Deserialize<AppConfig>(json, SerializerOptions) ?? new AppConfig();
+        string json;
+        if (File.Exists(appDataConfigPath))
+        {
+            json = File.ReadAllText(appDataConfigPath);
+        }
+        else if (File.Exists(defaultConfigPath))
+        {
+            json = File.ReadAllText(defaultConfigPath);
+        }
+        else
+        {
+            json = "{}";
+        }
+
+        var loadedConfig = JsonSerializer.Deserialize<AppConfig>(json, SerializerOptions) ?? new AppConfig();
+        return ApplyDefaults(loadedConfig);
     }
 
     public void Save(AppConfig config)
@@ -37,23 +52,15 @@ public sealed class AppConfigLoader
         return Path.Combine(appDataDirectory, "appsettings.json");
     }
 
-    private void EnsureConfigExists(string baseDirectory)
+    private static AppConfig ApplyDefaults(AppConfig config)
     {
-        var configPath = GetConfigPath();
-        if (File.Exists(configPath))
-        {
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(configPath)!);
-
-        var defaultConfigPath = Path.Combine(baseDirectory, "appsettings.json");
-        if (File.Exists(defaultConfigPath))
-        {
-            File.Copy(defaultConfigPath, configPath, overwrite: false);
-            return;
-        }
-
-        Save(new AppConfig());
+        config.Configs ??= new ConfigSection();
+        config.License ??= new LicenseSection();
+        config.Website ??= new WebsiteSection();
+        config.Network ??= new NetworkSection();
+        config.Bacnet ??= new BacnetSection();
+        config.Unc ??= new UncSection();
+        config.Defaults ??= new DefaultSection();
+        return config;
     }
 }

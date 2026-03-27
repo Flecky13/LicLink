@@ -13,15 +13,17 @@ public partial class ConfigurationWindow : Window
     private readonly BacnetService _bacnetService;
     private readonly AdminPasswordService _adminPasswordService;
     private readonly LicenseService _licenseService;
+    private readonly SystemStateService _systemStateService;
     private readonly string? _initialStatusMessage;
 
-    public ConfigurationWindow(AppConfig config, FileLogger logger, BacnetService bacnetService, AdminPasswordService adminPasswordService, LicenseService licenseService, string? initialStatusMessage = null)
+    public ConfigurationWindow(AppConfig config, FileLogger logger, BacnetService bacnetService, AdminPasswordService adminPasswordService, LicenseService licenseService, SystemStateService systemStateService, string? initialStatusMessage = null)
     {
         _config = config;
         _logger = logger;
         _bacnetService = bacnetService;
         _adminPasswordService = adminPasswordService;
         _licenseService = licenseService;
+        _systemStateService = systemStateService;
         _initialStatusMessage = initialStatusMessage;
         _configLoader = new AppConfigLoader();
 
@@ -30,6 +32,9 @@ public partial class ConfigurationWindow : Window
         SaveStatusTextBlock.Text = string.IsNullOrWhiteSpace(_initialStatusMessage)
             ? "Aenderungen werden automatisch gespeichert."
             : _initialStatusMessage;
+
+        var isProjectServiceActive = _systemStateService.IsProjectServiceRunning();
+        ResetBacnetDefaultsButton.IsEnabled = isProjectServiceActive;
     }
 
     public bool ReopenAfterLicenseActivation { get; private set; }
@@ -73,6 +78,13 @@ public partial class ConfigurationWindow : Window
 
     private async void ResetBacnetDefaults_Click(object sender, RoutedEventArgs e)
     {
+        if (!_systemStateService.IsProjectServiceRunning())
+        {
+            SaveStatusTextBlock.Text = "BACnet-Defaults nur moeglich wenn Projektservice aktiv ist.";
+            _logger?.Warn("BACnet-Defaults abgebrochen: Projektservice nicht aktiv.");
+            return;
+        }
+
         SaveStatusTextBlock.Text = "BACnet-Defaults werden gesetzt...";
         var result = await _bacnetService.ResetToDefaultAsync(CancellationToken.None);
         SaveStatusTextBlock.Text = result.Message;
