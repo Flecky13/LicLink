@@ -25,5 +25,9 @@
     <Resource Include="..\Bilder\Toolicon.png">
       <Link>Bilder\Toolicon.png</Link>
     </Resource>
+    <Content Include="..\Bilder\Toolicon.ico">
+      <Link>Bilder\Toolicon.ico</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 </Project>

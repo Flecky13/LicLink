@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Windows;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 using LicLink.App.ViewModels;
 
@@ -21,7 +22,7 @@ public partial class MainWindow : Window
 
         _notifyIcon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = LoadTrayIcon(),
             Text = "LicLink",
             Visible = false
         };
@@ -76,5 +77,16 @@ public partial class MainWindow : Window
     private void NotifyIcon_DoubleClick(object? sender, EventArgs e)
     {
         RestoreFromTray();
+    }
+
+    private static Icon LoadTrayIcon()
+    {
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "Bilder", "Toolicon.ico");
+        if (File.Exists(iconPath))
+        {
+            return new Icon(iconPath);
+        }
+
+        return SystemIcons.Application;
     }
 }

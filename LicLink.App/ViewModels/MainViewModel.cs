@@ -33,6 +33,8 @@ public sealed class MainViewModel : ViewModelBase
     private bool _isConnected;
     private bool _hasValidIp;
     private bool _licenseExists;
+    private bool _isLicenseOk;
+    private bool _hasLicenseForDifferentConnectionId;
     private bool _isProjectServiceActive;
 
     public MainViewModel(AppConfig config, FileLogger logger, NetworkService networkService, LicenseService licenseService, SimulationService simulationService, NetworkDriveService networkDriveService, BacnetService bacnetService, SystemStateService systemStateService)
@@ -68,6 +70,8 @@ public sealed class MainViewModel : ViewModelBase
     public bool IsConnected { get => _isConnected; private set => SetProperty(ref _isConnected, value); }
     public bool HasValidIp { get => _hasValidIp; private set => SetProperty(ref _hasValidIp, value); }
     public bool LicenseExists { get => _licenseExists; private set => SetProperty(ref _licenseExists, value); }
+    public bool IsLicenseOk { get => _isLicenseOk; private set => SetProperty(ref _isLicenseOk, value); }
+    public bool HasLicenseForDifferentConnectionId { get => _hasLicenseForDifferentConnectionId; private set => SetProperty(ref _hasLicenseForDifferentConnectionId, value); }
     public bool IsProjectServiceActive { get => _isProjectServiceActive; private set => SetProperty(ref _isProjectServiceActive, value); }
     public bool IsSimulationAreaEnabled => _config.Website.Enabled;
     public bool IsBacnetAreaEnabled => _config.Bacnet.Enabled;
@@ -123,6 +127,8 @@ public sealed class MainViewModel : ViewModelBase
         LicenseExists = licenseExists;
         IsProjectServiceActive = bacnetAvailable;
         BacnetStatus = bacnetAvailable ? "Projektservice aktiv" : "Projektservice nicht aktiv";
+        HasLicenseForDifferentConnectionId = licenseExists && !string.IsNullOrWhiteSpace(installedConnectionId) && installedConnectionId != ConnectionId;
+        IsLicenseOk = licenseExists && !HasLicenseForDifferentConnectionId;
 
         if (!licenseExists)
         {
