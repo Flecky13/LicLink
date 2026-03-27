@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.IO;
+using System.Text.Json;
 using Microsoft.Win32;
 using LicLink.App.Models;
 using LicLink.App.Services;
@@ -9,6 +10,12 @@ namespace LicLink.App;
 
 public partial class ConfigurationWindow : Window
 {
+    private static readonly JsonSerializerOptions BackupSerializerOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        WriteIndented = true
+    };
+
     private readonly AppConfig _config;
     private readonly AppConfigLoader _configLoader;
     private readonly FileLogger? _logger;
@@ -207,6 +214,96 @@ public partial class ConfigurationWindow : Window
         }
     }
 
+    private void ExportSettings_Click(object sender, RoutedEventArgs e)
+    {
+        var saveDialog = new SaveFileDialog
+        {
+            Title = "Einstellungen exportieren",
+            Filter = "JSON-Dateien (*.json)|*.json|Alle Dateien (*.*)|*.*",
+            DefaultExt = ".json",
+            AddExtension = true,
+            FileName = $"LicLink-appsettings-backup-{DateTime.Now:yyyyMMdd-HHmmss}.json"
+        };
+
+        if (saveDialog.ShowDialog(this) != true)
+        {
+            SaveStatusTextBlock.Text = "Backup abgebrochen.";
+            _logger?.Info("Backup der Einstellungen abgebrochen.");
+            return;
+        }
+
+        try
+        {
+            _configLoader.Save(_config);
+
+            var sourceConfigPath = _configLoader.GetConfigPath();
+            var targetDirectory = Path.GetDirectoryName(saveDialog.FileName);
+            if (!string.IsNullOrWhiteSpace(targetDirectory))
+            {
+                Directory.CreateDirectory(targetDirectory);
+            }
+
+            File.Copy(sourceConfigPath, saveDialog.FileName, overwrite: true);
+
+            SaveStatusTextBlock.Text = "Backup erfolgreich erstellt.";
+            _logger?.Info($"Backup erstellt. Quelle='{sourceConfigPath}', Ziel='{saveDialog.FileName}'.");
+            MessageBox.Show(this, "Backup wurde erfolgreich gespeichert.", "Backup", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception exception)
+        {
+            SaveStatusTextBlock.Text = "Backup fehlgeschlagen.";
+            _logger?.Error($"Backup der Einstellungen fehlgeschlagen: {exception.Message}");
+            MessageBox.Show(this, $"Backup fehlgeschlagen:{Environment.NewLine}{exception.Message}", "Backup", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void ImportSettings_Click(object sender, RoutedEventArgs e)
+    {
+        var fileDialog = new OpenFileDialog
+        {
+            Title = "Einstellungen importieren",
+            Filter = "JSON-Dateien (*.json)|*.json|Alle Dateien (*.*)|*.*",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+
+        if (fileDialog.ShowDialog(this) != true)
+        {
+            SaveStatusTextBlock.Text = "Restore abgebrochen.";
+            _logger?.Info("Restore der Einstellungen abgebrochen.");
+            return;
+        }
+
+        try
+        {
+            var json = File.ReadAllText(fileDialog.FileName);
+            var importedConfig = JsonSerializer.Deserialize<AppConfig>(json, BackupSerializerOptions);
+            if (importedConfig is null)
+            {
+                SaveStatusTextBlock.Text = "Restore fehlgeschlagen: Datei ungueltig.";
+                _logger?.Warn($"Restore fehlgeschlagen: Datei konnte nicht deserialisiert werden ('{fileDialog.FileName}').");
+                return;
+            }
+
+            ApplyImportedConfiguration(importedConfig);
+            _configLoader.Save(_config);
+
+            // Rebind, damit alle Felder sofort mit den importierten Werten sichtbar sind.
+            DataContext = null;
+            DataContext = _config;
+
+            SaveStatusTextBlock.Text = "Restore erfolgreich. Einstellungen wurden uebernommen.";
+            _logger?.Info($"Restore erfolgreich aus '{fileDialog.FileName}'.");
+            MessageBox.Show(this, "Einstellungen wurden erfolgreich importiert.", "Restore", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception exception)
+        {
+            SaveStatusTextBlock.Text = "Restore fehlgeschlagen.";
+            _logger?.Error($"Restore der Einstellungen fehlgeschlagen: {exception.Message}");
+            MessageBox.Show(this, $"Restore fehlgeschlagen:{Environment.NewLine}{exception.Message}", "Restore", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private static string ResolveConfiguredPath(string configuredPath)
     {
         if (string.IsNullOrWhiteSpace(configuredPath))
@@ -219,6 +316,25 @@ public partial class ConfigurationWindow : Window
         return Path.IsPathRooted(expandedPath)
             ? Path.GetFullPath(expandedPath)
             : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, expandedPath));
+    }
+
+    private void ApplyImportedConfiguration(AppConfig importedConfig)
+    {
+        importedConfig.Configs ??= new ConfigSection();
+        importedConfig.License ??= new LicenseSection();
+        importedConfig.Website ??= new WebsiteSection();
+        importedConfig.Network ??= new NetworkSection();
+        importedConfig.Bacnet ??= new BacnetSection();
+        importedConfig.Unc ??= new UncSection();
+        importedConfig.Defaults ??= new DefaultSection();
+
+        _config.Configs = importedConfig.Configs;
+        _config.License = importedConfig.License;
+        _config.Website = importedConfig.Website;
+        _config.Network = importedConfig.Network;
+        _config.Bacnet = importedConfig.Bacnet;
+        _config.Unc = importedConfig.Unc;
+        _config.Defaults = importedConfig.Defaults;
     }
 
     private void Close_Click(object sender, RoutedEventArgs e)
