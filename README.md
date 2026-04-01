@@ -56,8 +56,6 @@ Beim Start wird zuerst die Benutzerkonfiguration geladen. Falls nicht vorhanden,
 
 ![Hauptfenster Platzhalter](Bilder/App_Screenshot.png)
 
-Hinweis:
-- Lege einen Screenshot unter Bilder/Hauptfenster_Platzhalter.png ab oder passe den Dateinamen im README an.
 
 ## Projektziel
 
