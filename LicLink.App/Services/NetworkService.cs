@@ -20,8 +20,7 @@ public sealed class NetworkService
     {
         _logger.Info($"Netzwerkstatus lesen fuer Adapter '{_config.Network.AdapterName}' und Netz '{_config.Network.ValidNetwork}'.");
 
-        var adapter = NetworkInterface.GetAllNetworkInterfaces()
-            .FirstOrDefault(item => string.Equals(item.Name, _config.Network.AdapterName, StringComparison.OrdinalIgnoreCase));
+        var adapter = FindAdapter(_config.Network.AdapterName);
 
         if (adapter is null)
         {
@@ -74,25 +73,100 @@ public sealed class NetworkService
 
     public string? TryGetAdapterGuid(string adapterName)
     {
-        var guid = NetworkInterface.GetAllNetworkInterfaces()
-            .FirstOrDefault(item => string.Equals(item.Name, adapterName, StringComparison.OrdinalIgnoreCase))
-            ?.Id;
+        var adapter = FindAdapter(adapterName);
+        var guid = NormalizeAdapterGuid(adapter?.Id);
 
-        _logger.Info($"Adapter-GUID lookup fuer '{adapterName}': '{guid ?? "<leer>"}'.");
+        _logger.Info($"Adapter-GUID lookup fuer '{NormalizeAdapterName(adapterName)}': '{guid ?? "<leer>"}'.");
         return guid;
     }
 
     public string GetIpv4Address(string adapterName)
     {
-        var ipAddress = NetworkInterface.GetAllNetworkInterfaces()
-            .FirstOrDefault(item => string.Equals(item.Name, adapterName, StringComparison.OrdinalIgnoreCase))
+        var adapter = FindAdapter(adapterName);
+        var ipAddress = TryGetIpv4AddressFromAdapter(adapter);
+
+        _logger.Info($"IPv4 lookup fuer '{NormalizeAdapterName(adapterName)}': '{(string.IsNullOrWhiteSpace(ipAddress) ? "<leer>" : ipAddress)}'.");
+        return ipAddress;
+    }
+
+    public string GetAdapterDiagnostics(string adapterName)
+    {
+        var normalizedName = NormalizeAdapterName(adapterName);
+        var adapter = FindAdapter(adapterName);
+        if (adapter is null)
+        {
+            return $"Configured='{adapterName}', Normalized='{normalizedName}', Match='<kein Treffer>'";
+        }
+
+        var ipv4 = TryGetIpv4AddressFromAdapter(adapter);
+        var guid = NormalizeAdapterGuid(adapter.Id);
+        return $"Configured='{adapterName}', Normalized='{normalizedName}', MatchedName='{adapter.Name}', Description='{adapter.Description}', Id='{guid ?? "<leer>"}', Type='{adapter.NetworkInterfaceType}', Status='{adapter.OperationalStatus}', IPv4='{(string.IsNullOrWhiteSpace(ipv4) ? "<leer>" : ipv4)}'";
+    }
+
+    private NetworkInterface? FindAdapter(string configuredAdapterName)
+    {
+        var normalizedName = NormalizeAdapterName(configuredAdapterName);
+        if (string.IsNullOrWhiteSpace(normalizedName))
+        {
+            return null;
+        }
+
+        var adapters = NetworkInterface.GetAllNetworkInterfaces();
+
+        var adapter = adapters.FirstOrDefault(item => string.Equals(item.Name, normalizedName, StringComparison.OrdinalIgnoreCase));
+        adapter ??= adapters.FirstOrDefault(item => string.Equals(item.Description, normalizedName, StringComparison.OrdinalIgnoreCase));
+        adapter ??= adapters.FirstOrDefault(item => item.Name.Contains(normalizedName, StringComparison.OrdinalIgnoreCase));
+        adapter ??= adapters.FirstOrDefault(item => item.Description.Contains(normalizedName, StringComparison.OrdinalIgnoreCase));
+
+        if (adapter is null)
+        {
+            var knownAdapters = string.Join(", ", adapters.Select(item => item.Name));
+            _logger.Warn($"Adapter '{normalizedName}' wurde nicht gefunden. Verfuegbare Adapternamen: {knownAdapters}.");
+        }
+
+        return adapter;
+    }
+
+    private static string NormalizeAdapterName(string adapterName)
+    {
+        if (string.IsNullOrWhiteSpace(adapterName))
+        {
+            return string.Empty;
+        }
+
+        var normalized = adapterName.Trim();
+        if ((normalized.StartsWith('"') && normalized.EndsWith('"')) ||
+            (normalized.StartsWith('\'') && normalized.EndsWith('\'')))
+        {
+            normalized = normalized[1..^1].Trim();
+        }
+
+        return normalized;
+    }
+
+    private static string TryGetIpv4AddressFromAdapter(NetworkInterface? adapter)
+    {
+        return adapter
             ?.GetIPProperties().UnicastAddresses
             .FirstOrDefault(item => item.Address.AddressFamily == AddressFamily.InterNetwork)?
             .Address
             .ToString() ?? string.Empty;
+    }
 
-        _logger.Info($"IPv4 lookup fuer '{adapterName}': '{(string.IsNullOrWhiteSpace(ipAddress) ? "<leer>" : ipAddress)}'.");
-        return ipAddress;
+    private static string? NormalizeAdapterGuid(string? guid)
+    {
+        if (string.IsNullOrWhiteSpace(guid))
+        {
+            return null;
+        }
+
+        var normalized = guid.Trim().Trim('{', '}');
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            return null;
+        }
+
+        return normalized;
     }
 
     private bool IsIpInConfiguredNetwork(string ipAddress)

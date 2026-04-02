@@ -38,6 +38,9 @@ public sealed class BacnetService
 
     private async Task<OperationResult> ExecuteForAdapterAsync(string adapterName, int baseId, int udp1, int udp2, CancellationToken cancellationToken)
     {
+        var adapterDiagnostics = _networkService.GetAdapterDiagnostics(adapterName);
+        _logger.Info($"BACnet Adapter-Diagnose: {adapterDiagnostics}.");
+
         var adapterGuid = _networkService.TryGetAdapterGuid(adapterName);
         var ipAddress = _networkService.GetIpv4Address(adapterName);
         _logger.Info($"BACnet Parameter: Adapter='{adapterName}', BaseId={baseId}, UDP1={udp1}, UDP2={udp2}, AdapterGuid='{adapterGuid ?? "<leer>"}', IP='{(string.IsNullOrWhiteSpace(ipAddress) ? "<leer>" : ipAddress)}'.");
