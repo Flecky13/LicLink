@@ -80,7 +80,8 @@
                 Padding="0"
                 VerticalAlignment="Center"
                 Click="Cancel_Click"
-                Content="Abbrechen"/>
+                Content="Abbrechen"
+                IsCancel="True"/>
             <Button Grid.Column="2"
                 Height="38"
                 Padding="0"
@@ -88,7 +89,8 @@
                 Background="#D9764A"
                 Foreground="White"
                 Click="Confirm_Click"
-                Content="Löschen"/>
+                Content="Löschen"
+                IsDefault="True"/>
         </Grid>
     </Grid>
 </Window>

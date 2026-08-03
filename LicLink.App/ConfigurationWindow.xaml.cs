@@ -44,6 +44,7 @@ public partial class ConfigurationWindow : Window
 
         var isProjectServiceActive = _systemStateService.IsProjectServiceRunning();
         ResetBacnetDefaultsButton.IsEnabled = isProjectServiceActive;
+        UpdateAssignedVidDisplay();
     }
 
     public bool ReopenAfterLicenseActivation { get; private set; }
@@ -62,6 +63,7 @@ public partial class ConfigurationWindow : Window
             _configLoader.Save(_config);
             SaveStatusTextBlock.Text = $"Gespeichert: {DateTime.Now:HH:mm:ss}";
             _logger?.Info("Konfiguration gespeichert.");
+            UpdateAssignedVidDisplay();
         }
         catch (Exception exception)
         {
@@ -146,6 +148,7 @@ public partial class ConfigurationWindow : Window
 
         var result = _licenseService.RemoveBrokenLicenses();
         SaveStatusTextBlock.Text = result.Message;
+        UpdateAssignedVidDisplay();
 
         if (result.IsSuccess)
         {
@@ -291,6 +294,7 @@ public partial class ConfigurationWindow : Window
             // Rebind, damit alle Felder sofort mit den importierten Werten sichtbar sind.
             DataContext = null;
             DataContext = _config;
+            UpdateAssignedVidDisplay();
 
             SaveStatusTextBlock.Text = "Restore erfolgreich. Einstellungen wurden uebernommen.";
             _logger?.Info($"Restore erfolgreich aus '{fileDialog.FileName}'.");
@@ -316,6 +320,14 @@ public partial class ConfigurationWindow : Window
         return Path.IsPathRooted(expandedPath)
             ? Path.GetFullPath(expandedPath)
             : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, expandedPath));
+    }
+
+    private void UpdateAssignedVidDisplay()
+    {
+        var assignedVid = _licenseService.GetInstalledConnectionId();
+        AssignedVidTextBlock.Text = string.IsNullOrWhiteSpace(assignedVid)
+            ? "Keine vID zugewiesen"
+            : assignedVid;
     }
 
     private void ApplyImportedConfiguration(AppConfig importedConfig)

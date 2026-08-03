@@ -4,6 +4,17 @@ Alle relevanten Aenderungen an diesem Projekt werden in dieser Datei dokumentier
 
 Das Format orientiert sich an Keep a Changelog, Versionierung nach Semantic Versioning.
 
+## [1.0.2]
+
+### Added
+- Konfigurationsseite (Admin-Bereich): Anzeige der aktuell zugewiesenen vID ergaenzt.
+- Wenn keine aktive Zuordnung vorhanden ist, wird explizit "Keine vID zugewiesen" angezeigt.
+
+### Changed
+- Dialog-Bedienung per Tastatur verbessert: Bestaetigen-Aktionen koennen jetzt mit Enter ausgeloest werden.
+- Abbrechen-Aktionen in den Dialogen koennen jetzt mit Esc ausgeloest werden.
+- Betrifft folgende Fenster: Admin-Zugang, Lizenz setzen, UNC-Anmeldung, Fehl-Lizenzierung entfernen.
+
 ## [1.0.1]
 
 ### Fixed

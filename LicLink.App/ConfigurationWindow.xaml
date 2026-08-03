@@ -158,6 +158,8 @@
                         <StackPanel>
                             <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Admin"/>
                             <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Geschuetzte Aktionen fuer Wartung und Service." TextWrapping="Wrap"/>
+                            <TextBlock Foreground="#5F6D6D" Text="Aktuell zugewiesene vID"/>
+                            <TextBlock x:Name="AssignedVidTextBlock" Margin="0,4,0,10" FontWeight="SemiBold" Foreground="#23343B" Text="-"/>
                             <Button Height="34" Margin="0,0,0,8" Padding="0" Click="ChangePassword_Click" Content="Passwort ändern"/>
                             <Button x:Name="ResetBacnetDefaultsButton" Height="34" Margin="0,0,0,8" Padding="0" Click="ResetBacnetDefaults_Click" Content="BACnet Default setzen"/>
                             <Button Height="34" Margin="0,0,0,8" Padding="0" Click="SetLicense_Click" Content="Lizenz setzen"/>
