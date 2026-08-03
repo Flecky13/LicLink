@@ -58,7 +58,12 @@ jobs:
 
       - name: Build setup via existing script
         shell: cmd
-        run: Installation\BuildRelease.bat
+        run: |
+          if not exist "%GITHUB_WORKSPACE%\Installation\BuildRelease.bat" (
+            echo BuildRelease script not found at "%GITHUB_WORKSPACE%\Installation\BuildRelease.bat"
+            exit /b 1
+          )
+          call "%GITHUB_WORKSPACE%\Installation\BuildRelease.bat"
 
       - name: Resolve setup artifact and tag
         id: meta
