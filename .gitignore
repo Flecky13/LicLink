@@ -16,7 +16,8 @@ UpgradeLog*.htm
 build_setup.bat
 
 ## installer
-[Ii]nstallation/
+[Ii]nstallation/[Ll]icense.csv
+[Ii]nstallation/LicLink_Setup_V*.exe
 
 ## Build results
 [Dd]ebug/
