@@ -95,7 +95,41 @@ public sealed class LicenseService
             return OperationResult.Failure($"Keine Activation IDs fuer Verbindungs-ID {connectionId} in '{csvPath}' gefunden.");
         }
 
-        return await ExecuteLmuAsync("/A:", ids, cancellationToken);
+        var successfulActivations = 0;
+        var failedActivationIds = new List<string>();
+
+        for (var index = 0; index < ids.Count; index++)
+        {
+            var activationId = ids[index];
+            _logger.Info($"Aktiviere Lizenz {index + 1} von {ids.Count} fuer vID '{connectionId}' mit ActivationId '{activationId}'.");
+
+            var activationResult = await ExecuteLmuAsync("/A:", new[] { activationId }, cancellationToken);
+            if (activationResult.IsSuccess)
+            {
+                successfulActivations++;
+                _logger.Info($"Lizenz {index + 1} von {ids.Count} erfolgreich lizenziert (ActivationId '{activationId}').");
+            }
+            else
+            {
+                failedActivationIds.Add(activationId);
+                _logger.Warn($"Lizenz {index + 1} von {ids.Count} fehlgeschlagen (ActivationId '{activationId}'): {activationResult.Message}");
+            }
+        }
+
+        _logger.Info($"Lizenzaktivierung abgeschlossen fuer vID '{connectionId}': {successfulActivations} von {ids.Count} Lizenzen lizenziert.");
+
+        if (successfulActivations == ids.Count)
+        {
+            return OperationResult.Success($"{successfulActivations} von {ids.Count} Lizenzen lizenziert.");
+        }
+
+        if (successfulActivations == 0)
+        {
+            return OperationResult.Failure($"0 von {ids.Count} Lizenzen lizenziert.");
+        }
+
+        return OperationResult.Failure(
+            $"{successfulActivations} von {ids.Count} Lizenzen lizenziert. Fehlgeschlagene Activation IDs: {string.Join(", ", failedActivationIds)}.");
     }
 
     public Task<OperationResult> DeactivateAsync(CancellationToken cancellationToken)
