@@ -15,6 +15,10 @@ Das Format orientiert sich an Keep a Changelog, Versionierung nach Semantic Vers
 - Abbrechen-Aktionen in den Dialogen koennen jetzt mit Esc ausgeloest werden.
 - Betrifft folgende Fenster: Admin-Zugang, Lizenz setzen, UNC-Anmeldung, Fehl-Lizenzierung entfernen.
 
+### Fixed
+- Lizenzaktivierung fuer eine vID verarbeitet mehrere Activation IDs jetzt einzeln, damit Teilerfolge sauber erkannt werden.
+- Logging der Lizenzaktivierung zeigt jetzt den Fortschritt pro Lizenz sowie eine Abschluss-Zusammenfassung im Format "X von Y Lizenzen lizenziert".
+
 ## [1.0.1]
 
 ### Fixed
