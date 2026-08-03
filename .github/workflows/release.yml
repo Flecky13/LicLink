@@ -1,0 +1,211 @@
+name: Build and Release Setup
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional release tag (for example v1.0.2.0). If empty, tag is derived from setup filename."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Ensure NSIS is available
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (Get-Command makensis -ErrorAction SilentlyContinue) {
+            Write-Host "makensis already available"
+            exit 0
+          }
+
+          choco install nsis -y --no-progress
+
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            $nsisPath = "C:\Program Files (x86)\NSIS"
+            if (Test-Path $nsisPath) {
+              "$nsisPath" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+            }
+          }
+
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            throw "makensis was not found after NSIS installation."
+          }
+
+      - name: Build setup via existing script
+        shell: cmd
+        run: Installation\BuildRelease.bat
+
+      - name: Resolve setup artifact and tag
+        id: meta
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $setupFile = Get-ChildItem -Path "Installation" -Filter "LicLink_Setup_V*.exe" |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+
+          if (-not $setupFile) {
+            throw "No setup file matching LicLink_Setup_V*.exe was found in Installation/."
+          }
+
+          $version = $setupFile.BaseName -replace '^LicLink_Setup_V', ''
+          if ([string]::IsNullOrWhiteSpace($version)) {
+            throw "Could not derive version from setup filename '$($setupFile.Name)'."
+          }
+
+          $inputTag = "${{ github.event.inputs.tag }}"
+          if (-not [string]::IsNullOrWhiteSpace($inputTag)) {
+            $releaseTag = $inputTag
+          }
+          elseif ("${{ github.ref_type }}" -eq "tag") {
+            $releaseTag = "${{ github.ref_name }}"
+          }
+          else {
+            $releaseTag = "v$version"
+          }
+
+          if (-not $releaseTag.StartsWith("v")) {
+            $releaseTag = "v$releaseTag"
+          }
+
+          "setup_path=$($setupFile.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "setup_name=$($setupFile.Name)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "release_tag=$releaseTag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "release_version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Create release notes from changelog
+        id: notes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $changelogPath = "CHANGELOG.md"
+          if (-not (Test-Path $changelogPath)) {
+            throw "CHANGELOG.md not found at repository root."
+          }
+
+          $version = "${{ steps.meta.outputs.release_tag }}"
+          if ($version.StartsWith("v")) {
+            $version = $version.Substring(1)
+          }
+
+          $content = Get-Content -LiteralPath $changelogPath
+
+          $candidates = [System.Collections.Generic.List[string]]::new()
+          $candidates.Add($version)
+          if ($version -match '^\d+\.\d+\.\d+\.\d+$') {
+            $parts = $version.Split('.')
+            $candidates.Add("$($parts[0]).$($parts[1]).$($parts[2])")
+          }
+
+          $notes = $null
+          foreach ($candidate in $candidates) {
+            $start = -1
+            for ($i = 0; $i -lt $content.Count; $i++) {
+              if ($content[$i] -match ('^##\s*\[' + [regex]::Escape($candidate) + '\]\s*$')) {
+                $start = $i
+                break
+              }
+            }
+
+            if ($start -lt 0) {
+              continue
+            }
+
+            $end = $content.Count
+            for ($j = $start + 1; $j -lt $content.Count; $j++) {
+              if ($content[$j] -match '^##\s*\[') {
+                $end = $j
+                break
+              }
+            }
+
+            if ($end -gt $start + 1) {
+              $section = ($content[($start + 1)..($end - 1)] -join [Environment]::NewLine).Trim()
+              $notes = "## Changelog $candidate`n`n$section"
+              break
+            }
+          }
+
+          if ([string]::IsNullOrWhiteSpace($notes)) {
+            $notes = "No matching changelog section was found for version $version."
+          }
+
+          $notesFile = Join-Path $env:RUNNER_TEMP "release-notes.md"
+          Set-Content -LiteralPath $notesFile -Value $notes -Encoding utf8
+          "notes_file=$notesFile" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Ensure tag exists (workflow_dispatch)
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $tag = "${{ steps.meta.outputs.release_tag }}"
+          git fetch --tags --force
+
+          $exists = (git tag --list $tag)
+          if (-not [string]::IsNullOrWhiteSpace($exists)) {
+            Write-Host "Tag $tag already exists"
+            exit 0
+          }
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git tag "$tag"
+          git push origin "$tag"
+
+      - name: Create or update GitHub release with setup
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $tag = "${{ steps.meta.outputs.release_tag }}"
+          $title = "LicLink $tag"
+          $asset = "${{ steps.meta.outputs.setup_path }}"
+          $notesFile = "${{ steps.notes.outputs.notes_file }}"
+
+          gh release view "$tag" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release $tag exists. Uploading asset and updating notes..."
+            gh release upload "$tag" "$asset" --clobber
+            if ($LASTEXITCODE -ne 0) {
+              throw "Asset upload failed for release $tag."
+            }
+
+            gh release edit "$tag" --title "$title" --notes-file "$notesFile"
+            if ($LASTEXITCODE -ne 0) {
+              throw "Release edit failed for release $tag."
+            }
+          }
+          else {
+            Write-Host "Release $tag does not exist. Creating release..."
+            gh release create "$tag" "$asset" --title "$title" --notes-file "$notesFile"
+            if ($LASTEXITCODE -ne 0) {
+              throw "Release creation failed for release $tag."
+            }
+          }
