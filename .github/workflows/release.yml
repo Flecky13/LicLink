@@ -33,23 +33,28 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          if (Get-Command makensis -ErrorAction SilentlyContinue) {
-            Write-Host "makensis already available"
+          $makensis = Get-Command makensis -ErrorAction SilentlyContinue
+          if ($makensis) {
+            Write-Host "makensis already available at $($makensis.Source)"
             exit 0
           }
 
           choco install nsis -y --no-progress
 
-          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
-            $nsisPath = "C:\Program Files (x86)\NSIS"
-            if (Test-Path $nsisPath) {
-              "$nsisPath" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-            }
+          $candidatePaths = @(
+            "C:\Program Files\NSIS\makensis.exe",
+            "C:\Program Files (x86)\NSIS\makensis.exe"
+          )
+
+          $resolvedMakensis = $candidatePaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if ($resolvedMakensis) {
+            $nsisDir = Split-Path -Path $resolvedMakensis -Parent
+            "$nsisDir" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+            Write-Host "makensis found at $resolvedMakensis"
+            exit 0
           }
 
-          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
-            throw "makensis was not found after NSIS installation."
-          }
+          throw "makensis was not found after NSIS installation."
 
       - name: Build setup via existing script
         shell: cmd
