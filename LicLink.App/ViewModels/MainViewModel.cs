@@ -30,6 +30,8 @@ public sealed class MainViewModel : ViewModelBase
     private string _licenseStatus = "Keine Lizenz gefunden";
     private string _bacnetStatus = "Nicht verfuegbar";
     private string _operationStatus = "Bereit";
+    private string _logPreviewText = string.Empty;
+    private bool _isLogExpanded;
     private bool _isConnected;
     private bool _hasValidIp;
     private bool _licenseExists;
@@ -67,6 +69,8 @@ public sealed class MainViewModel : ViewModelBase
     public string LicenseStatus { get => _licenseStatus; private set => SetProperty(ref _licenseStatus, value); }
     public string BacnetStatus { get => _bacnetStatus; private set => SetProperty(ref _bacnetStatus, value); }
     public string OperationStatus { get => _operationStatus; private set => SetProperty(ref _operationStatus, value); }
+    public string LogPreviewText { get => _logPreviewText; private set => SetProperty(ref _logPreviewText, value); }
+    public bool IsLogExpanded { get => _isLogExpanded; private set => SetProperty(ref _isLogExpanded, value); }
     public bool IsConnected { get => _isConnected; private set => SetProperty(ref _isConnected, value); }
     public bool HasValidIp { get => _hasValidIp; private set => SetProperty(ref _hasValidIp, value); }
     public bool LicenseExists { get => _licenseExists; private set => SetProperty(ref _licenseExists, value); }
@@ -96,6 +100,23 @@ public sealed class MainViewModel : ViewModelBase
     public Task RefreshOnMainWindowActivatedAsync()
     {
         return RefreshAsync(RefreshOrigin.Initialization, setStatusMessage: false);
+    }
+
+    public void ToggleLogPreview()
+    {
+        if (IsLogExpanded)
+        {
+            IsLogExpanded = false;
+            LogPreviewText = string.Empty;
+            return;
+        }
+
+        var entryCount = Math.Max(1, _config.Configs.LogEntryCount);
+        var entries = _logger.GetRecentLogEntries(entryCount);
+        LogPreviewText = entries.Count == 0
+            ? "Keine Log-Einträge vorhanden."
+            : string.Join(Environment.NewLine, entries);
+        IsLogExpanded = true;
     }
 
     private Task RefreshAsync(RefreshOrigin origin, bool setStatusMessage = true)

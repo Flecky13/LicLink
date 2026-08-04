@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.IO;
@@ -24,6 +25,7 @@ public partial class ConfigurationWindow : Window
     private readonly LicenseService _licenseService;
     private readonly SystemStateService _systemStateService;
     private readonly string? _initialStatusMessage;
+    private bool _hasPendingConfigurationChange;
 
     public ConfigurationWindow(AppConfig config, FileLogger logger, BacnetService bacnetService, AdminPasswordService adminPasswordService, LicenseService licenseService, SystemStateService systemStateService, string? initialStatusMessage = null)
     {
@@ -37,6 +39,7 @@ public partial class ConfigurationWindow : Window
         _configLoader = new AppConfigLoader();
 
         InitializeComponent();
+        Closing += ConfigurationWindow_Closing;
         DataContext = _config;
         SaveStatusTextBlock.Text = string.IsNullOrWhiteSpace(_initialStatusMessage)
             ? "Aenderungen werden automatisch gespeichert."
@@ -52,6 +55,8 @@ public partial class ConfigurationWindow : Window
 
     private void PersistConfigurationOnChange(object sender, RoutedEventArgs e)
     {
+        _hasPendingConfigurationChange = true;
+
         if (sender is DependencyObject dependencyObject && Validation.GetHasError(dependencyObject))
         {
             SaveStatusTextBlock.Text = "Ungueltiger Wert. Bitte Eingabe pruefen.";
@@ -60,6 +65,9 @@ public partial class ConfigurationWindow : Window
 
         try
         {
+            _hasPendingConfigurationChange = false;
+            _hasPendingConfigurationChange = false;
+            _hasPendingConfigurationChange = false;
             _configLoader.Save(_config);
             SaveStatusTextBlock.Text = $"Gespeichert: {DateTime.Now:HH:mm:ss}";
             _logger?.Info("Konfiguration gespeichert.");
@@ -70,6 +78,24 @@ public partial class ConfigurationWindow : Window
             SaveStatusTextBlock.Text = "Speichern fehlgeschlagen.";
             _logger?.Error($"Konfiguration konnte nicht gespeichert werden: {exception.Message}");
             MessageBox.Show(this, $"Konfiguration konnte nicht gespeichert werden:{Environment.NewLine}{exception.Message}", "Speicherfehler", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void ConfigurationWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (!_hasPendingConfigurationChange)
+        {
+            return;
+        }
+
+        try
+        {
+            _configLoader.Save(_config);
+            _logger?.Info("Konfiguration beim Schliessen gespeichert.");
+        }
+        catch (Exception exception)
+        {
+            _logger?.Error($"Konfiguration beim Schliessen konnte nicht gespeichert werden: {exception.Message}");
         }
     }
 
@@ -214,6 +240,50 @@ public partial class ConfigurationWindow : Window
             SaveStatusTextBlock.Text = "Import fehlgeschlagen.";
             _logger?.Error($"Lizenzimport fehlgeschlagen: {exception.Message}");
             MessageBox.Show(this, $"Lizenzimport fehlgeschlagen:{Environment.NewLine}{exception.Message}", "Lizenzen Importieren", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void OpenLogFile_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var logPath = _logger?.GetLatestLogFilePath();
+            if (string.IsNullOrWhiteSpace(logPath))
+            {
+                logPath = ResolveConfiguredPath(_config.Configs.LogDirectory);
+            }
+
+            if (string.IsNullOrWhiteSpace(logPath))
+            {
+                SaveStatusTextBlock.Text = "Log-Datei konnte nicht geöffnet werden: kein Pfad konfiguriert.";
+                _logger?.Warn("Log-Datei konnte nicht geöffnet werden: kein Pfad konfiguriert.");
+                return;
+            }
+
+            var fullPath = Path.IsPathRooted(logPath)
+                ? Path.GetFullPath(logPath)
+                : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, logPath));
+
+            var directory = Path.GetDirectoryName(fullPath);
+            if (!string.IsNullOrWhiteSpace(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            if (!File.Exists(fullPath))
+            {
+                File.WriteAllText(fullPath, string.Empty);
+            }
+
+            Process.Start(new ProcessStartInfo { FileName = fullPath, UseShellExecute = true });
+            SaveStatusTextBlock.Text = "Log-Datei wird geöffnet.";
+            _logger?.Info($"Log-Datei geöffnet: '{fullPath}'.");
+        }
+        catch (Exception exception)
+        {
+            SaveStatusTextBlock.Text = "Log-Datei konnte nicht geöffnet werden.";
+            _logger?.Error($"Log-Datei konnte nicht geöffnet werden: {exception.Message}");
+            MessageBox.Show(this, $"Log-Datei konnte nicht geöffnet werden:{Environment.NewLine}{exception.Message}", "Log öffnen", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

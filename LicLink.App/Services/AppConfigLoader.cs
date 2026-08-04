@@ -42,6 +42,19 @@ public sealed class AppConfigLoader
 
         var json = JsonSerializer.Serialize(config, SerializerOptions);
         File.WriteAllText(configPath, json);
+
+        var baseDirectoryConfigPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+        if (!string.Equals(configPath, baseDirectoryConfigPath, StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(baseDirectoryConfigPath)!);
+                File.WriteAllText(baseDirectoryConfigPath, json);
+            }
+            catch
+            {
+            }
+        }
     }
 
     public string GetConfigPath()

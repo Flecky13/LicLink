@@ -7,9 +7,9 @@
         Title="LicLink - by Pedro"
         Icon="/Bilder/Toolicon.png"
         Width="1220"
-        Height="840"
+        Height="900"
         MinWidth="1220"
-        MinHeight="840"
+        MinHeight="900"
         Background="{StaticResource WindowBackgroundBrush}">
     <Grid Margin="28">
         <Grid.RowDefinitions>
@@ -299,11 +299,32 @@
                         </Border>
                     </UniformGrid>
 
-                    <Border Grid.Row="3" Margin="0,18,0,0" Padding="18" Background="#23343B" CornerRadius="18" Height="87" VerticalAlignment="Bottom" RenderTransformOrigin="0.494,0.785">
-                        <StackPanel>
-                            <TextBlock Foreground="#D4DDD7" Text="Letzte Rueckmeldung"/>
-                            <TextBlock Margin="0,8,0,0" FontSize="20" FontWeight="SemiBold" Foreground="White" Text="{Binding OperationStatus}" TextWrapping="Wrap"/>
-                        </StackPanel>
+                    <Border Grid.Row="3" Margin="0,18,0,0" Padding="18" Background="#23343B" CornerRadius="18" MinHeight="120" MaxHeight="260" VerticalAlignment="Bottom" RenderTransformOrigin="0.494,0.785" MouseLeftButtonDown="LogArea_MouseLeftButtonDown" Cursor="Hand">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="8"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <StackPanel>
+                                <TextBlock Foreground="#D4DDD7" Text="Log"/>
+                                <TextBlock Margin="0,8,0,0" FontSize="20" FontWeight="SemiBold" Foreground="White" Text="{Binding OperationStatus}" TextWrapping="Wrap"/>
+                            </StackPanel>
+
+                            <ScrollViewer Grid.Row="2" Margin="0,8,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="{Binding IsLogExpanded, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBox Background="Transparent"
+                                         BorderThickness="0"
+                                         Foreground="#E8F0F1"
+                                         FontFamily="Consolas"
+                                         FontSize="11"
+                                         IsReadOnly="True"
+                                         Text="{Binding LogPreviewText, Mode=OneWay}"
+                                         TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Disabled"
+                                         AcceptsReturn="True"/>
+                            </ScrollViewer>
+                        </Grid>
                     </Border>
                 </Grid>
             </Border>

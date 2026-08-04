@@ -14,6 +14,7 @@ public sealed class AppConfig
 public sealed class ConfigSection
 {
     public string LogDirectory { get; set; } = @"C:\Temp\AcadTools\LicLink";
+    public int LogEntryCount { get; set; } = 10;
 }
 
 public sealed class LicenseSection

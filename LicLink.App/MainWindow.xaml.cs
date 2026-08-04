@@ -3,6 +3,7 @@ using System.Windows;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using System.Windows.Input;
 using LicLink.App.ViewModels;
 
 namespace LicLink.App;
@@ -77,6 +78,14 @@ public partial class MainWindow : Window
     private void NotifyIcon_DoubleClick(object? sender, EventArgs e)
     {
         RestoreFromTray();
+    }
+
+    private void LogArea_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel)
+        {
+            viewModel.ToggleLogPreview();
+        }
     }
 
     private static Icon LoadTrayIcon()
