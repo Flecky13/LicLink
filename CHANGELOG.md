@@ -4,6 +4,21 @@ Alle relevanten Aenderungen an diesem Projekt werden in dieser Datei dokumentier
 
 Das Format orientiert sich an Keep a Changelog, Versionierung nach Semantic Versioning.
 
+## [1.0.3]
+
+### Added
+- Konfigurationsseite: neuer Log-Bereich auf der Hauptseite mit Anzeige der letzten Eintraege und scrollbar-fähiger Vorschau.
+- Konfigurationsseite: Button zum Öffnen der Log-Datei im Standard-Texteditor.
+- Konfigurationsseite: einstellbare Anzahl der angezeigten Log-Eintraege (Standard: 10).
+- Konfigurationsseite: Update-Prüfung gegen GitHub-Releases mit sichtbarem Download-Button bei neuerer Version.
+
+### Changed
+- Hauptfenster wurde in der Höhe erweitert, damit der erweiterte Log-Bereich ausreichend Platz hat.
+- Reihenfolge der Bereiche in der rechten Spalte der Konfigurationsseite angepasst: Admin, Update, Backup und Restore, Lizenz.
+
+### Fixed
+- Persistenz der neuen Log-Einstellungswerte sichergestellt.
+
 ## [1.0.2]
 
 ### Added
