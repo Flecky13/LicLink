@@ -1,8 +1,9 @@
 using System.Diagnostics;
+using System.Net.Http;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.IO;
-using System.Text.Json;
 using Microsoft.Win32;
 using LicLink.App.Models;
 using LicLink.App.Services;
@@ -48,6 +49,7 @@ public partial class ConfigurationWindow : Window
         var isProjectServiceActive = _systemStateService.IsProjectServiceRunning();
         ResetBacnetDefaultsButton.IsEnabled = isProjectServiceActive;
         UpdateAssignedVidDisplay();
+        Loaded += (_, _) => _ = CheckForUpdatesAsync();
     }
 
     public bool ReopenAfterLicenseActivation { get; private set; }
@@ -285,6 +287,101 @@ public partial class ConfigurationWindow : Window
             _logger?.Error($"Log-Datei konnte nicht geöffnet werden: {exception.Message}");
             MessageBox.Show(this, $"Log-Datei konnte nicht geöffnet werden:{Environment.NewLine}{exception.Message}", "Log öffnen", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private async Task CheckForUpdatesAsync()
+    {
+        try
+        {
+            var currentVersion = FileVersionInfo.GetVersionInfo(typeof(ConfigurationWindow).Assembly.Location).FileVersion ?? "0.0.0";
+            CurrentVersionTextBlock.Text = currentVersion;
+
+            using var httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("LicLink-App");
+            var response = await httpClient.GetStringAsync("https://api.github.com/repos/Flecky13/LicLink/releases/latest");
+            var release = JsonSerializer.Deserialize<JsonElement>(response);
+            var tagName = release.GetProperty("tag_name").GetString() ?? "";
+            var downloadUrl = string.Empty;
+
+            if (release.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var asset in assets.EnumerateArray())
+                {
+                    var name = asset.GetProperty("name").GetString() ?? string.Empty;
+                    if (name.Contains("setup", StringComparison.OrdinalIgnoreCase) || name.Contains("zip", StringComparison.OrdinalIgnoreCase))
+                    {
+                        downloadUrl = asset.GetProperty("browser_download_url").GetString() ?? string.Empty;
+                        break;
+                    }
+                }
+            }
+
+            RemoteVersionTextBlock.Text = tagName;
+
+            if (string.IsNullOrWhiteSpace(tagName) || string.IsNullOrWhiteSpace(downloadUrl))
+            {
+                DownloadUpdateButton.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            var isNewer = CompareVersions(tagName, currentVersion);
+            if (isNewer)
+            {
+                DownloadUpdateButton.Visibility = Visibility.Visible;
+                DownloadUpdateButton.Tag = downloadUrl;
+            }
+            else
+            {
+                DownloadUpdateButton.Visibility = Visibility.Collapsed;
+            }
+        }
+        catch (Exception exception)
+        {
+            RemoteVersionTextBlock.Text = "Fehler";
+            _logger?.Warn($"Update-Prüfung fehlgeschlagen: {exception.Message}");
+        }
+    }
+
+    private void DownloadUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (DownloadUpdateButton.Tag is string downloadUrl && !string.IsNullOrWhiteSpace(downloadUrl))
+        {
+            Process.Start(new ProcessStartInfo { FileName = downloadUrl, UseShellExecute = true });
+            SaveStatusTextBlock.Text = "Download wird im Browser geöffnet.";
+        }
+    }
+
+    private static bool CompareVersions(string remoteTag, string currentVersion)
+    {
+        try
+        {
+            var normalizedRemote = remoteTag.TrimStart('v', 'V');
+            var normalizedCurrent = currentVersion.TrimStart('v', 'V');
+            var remoteParts = normalizedRemote.Split('.', StringSplitOptions.RemoveEmptyEntries);
+            var currentParts = normalizedCurrent.Split('.', StringSplitOptions.RemoveEmptyEntries);
+
+            var length = Math.Max(remoteParts.Length, currentParts.Length);
+            for (var index = 0; index < length; index++)
+            {
+                var remoteValue = index < remoteParts.Length && int.TryParse(remoteParts[index], out var remoteInt) ? remoteInt : 0;
+                var currentValue = index < currentParts.Length && int.TryParse(currentParts[index], out var currentInt) ? currentInt : 0;
+
+                if (remoteValue > currentValue)
+                {
+                    return true;
+                }
+
+                if (remoteValue < currentValue)
+                {
+                    return false;
+                }
+            }
+        }
+        catch
+        {
+        }
+
+        return false;
     }
 
     private void ExportSettings_Click(object sender, RoutedEventArgs e)

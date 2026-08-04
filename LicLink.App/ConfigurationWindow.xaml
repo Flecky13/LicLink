@@ -174,6 +174,31 @@
 
                     <Border Margin="0,0,0,8" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
                         <StackPanel>
+                            <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Update"/>
+                            <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Aktuelle Version prüfen und bei Bedarf aktualisieren." TextWrapping="Wrap"/>
+
+                            <TextBlock Foreground="#5F6D6D" Text="Installierte Version"/>
+                            <TextBlock x:Name="CurrentVersionTextBlock" Margin="0,4,0,8" FontWeight="SemiBold" Foreground="#23343B" Text="-"/>
+
+                            <TextBlock Foreground="#5F6D6D" Text="GitHub-Version"/>
+                            <TextBlock x:Name="RemoteVersionTextBlock" Margin="0,4,0,8" FontWeight="SemiBold" Foreground="#23343B" Text="Prüfe..."/>
+
+                            <Button x:Name="DownloadUpdateButton" Height="34" Margin="0" Padding="0" Click="DownloadUpdate_Click" Content="Download Update" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Padding="14" Background="#EAE6DD" CornerRadius="18" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Backup und Restore"/>
+                            <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Einstellungen exportieren oder aus einer Datei wiederherstellen." TextWrapping="Wrap"/>
+
+                            <Button Height="34" Margin="0,0,0,8" Padding="0" Click="ExportSettings_Click" Content="Backup (Export)"/>
+                            <Button Height="34" Margin="0" Padding="0" Click="ImportSettings_Click" Content="Restore (Import)"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Margin="0,8,0,0" Padding="14" Background="#FFFDF8" CornerRadius="18" VerticalAlignment="Top">
+                        <StackPanel>
                             <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Lizenz"/>
                             <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Dateien und LMU-Werkzeug fuer die Lizenzverwaltung." TextWrapping="Wrap"/>
 
@@ -192,16 +217,6 @@
 
                             <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Start als Admin"/>
                             <CheckBox Margin="0,4,0,0" IsChecked="{Binding License.StartAsAdmin, Mode=TwoWay}" Checked="PersistConfigurationOnChange" Unchecked="PersistConfigurationOnChange"/>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Padding="14" Background="#EAE6DD" CornerRadius="18" VerticalAlignment="Top">
-                        <StackPanel>
-                            <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Backup und Restore"/>
-                            <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Einstellungen exportieren oder aus einer Datei wiederherstellen." TextWrapping="Wrap"/>
-
-                            <Button Height="34" Margin="0,0,0,8" Padding="0" Click="ExportSettings_Click" Content="Backup (Export)"/>
-                            <Button Height="34" Margin="0" Padding="0" Click="ImportSettings_Click" Content="Restore (Import)"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
