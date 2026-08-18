@@ -27,6 +27,7 @@ public partial class ConfigurationWindow : Window
     private readonly SystemStateService _systemStateService;
     private readonly string? _initialStatusMessage;
     private bool _hasPendingConfigurationChange;
+    private bool _isSynchronizingLightMode;
 
     public ConfigurationWindow(AppConfig config, FileLogger logger, BacnetService bacnetService, AdminPasswordService adminPasswordService, LicenseService licenseService, SystemStateService systemStateService, string? initialStatusMessage = null)
     {
@@ -48,6 +49,7 @@ public partial class ConfigurationWindow : Window
 
         var isProjectServiceActive = _systemStateService.IsProjectServiceRunning();
         ResetBacnetDefaultsButton.IsEnabled = isProjectServiceActive;
+        SyncCheckboxStatesFromConfig();
         UpdateAssignedVidDisplay();
         Loaded += (_, _) => _ = CheckForUpdatesAsync();
     }
@@ -68,8 +70,6 @@ public partial class ConfigurationWindow : Window
         try
         {
             _hasPendingConfigurationChange = false;
-            _hasPendingConfigurationChange = false;
-            _hasPendingConfigurationChange = false;
             _configLoader.Save(_config);
             SaveStatusTextBlock.Text = $"Gespeichert: {DateTime.Now:HH:mm:ss}";
             _logger?.Info("Konfiguration gespeichert.");
@@ -81,6 +81,60 @@ public partial class ConfigurationWindow : Window
             _logger?.Error($"Konfiguration konnte nicht gespeichert werden: {exception.Message}");
             MessageBox.Show(this, $"Konfiguration konnte nicht gespeichert werden:{Environment.NewLine}{exception.Message}", "Speicherfehler", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private void LightVersionCheckboxChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isSynchronizingLightMode)
+        {
+            return;
+        }
+
+        try
+        {
+            _isSynchronizingLightMode = true;
+
+            if (_config.Configs.LightVersion)
+            {
+                _config.Website.Enabled = false;
+                _config.Bacnet.Enabled = false;
+                _config.Unc.Enabled = false;
+            }
+
+            SyncCheckboxStatesFromConfig();
+        }
+        finally
+        {
+            _isSynchronizingLightMode = false;
+        }
+
+        PersistConfigurationOnChange(sender, e);
+    }
+
+    private void ActionTileCheckboxChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isSynchronizingLightMode)
+        {
+            return;
+        }
+
+        try
+        {
+            _isSynchronizingLightMode = true;
+
+            if (_config.Website.Enabled || _config.Bacnet.Enabled || _config.Unc.Enabled)
+            {
+                _config.Configs.LightVersion = false;
+            }
+
+            SyncCheckboxStatesFromConfig();
+        }
+        finally
+        {
+            _isSynchronizingLightMode = false;
+        }
+
+        PersistConfigurationOnChange(sender, e);
     }
 
     private void ConfigurationWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
@@ -495,6 +549,14 @@ public partial class ConfigurationWindow : Window
         AssignedVidTextBlock.Text = string.IsNullOrWhiteSpace(assignedVid)
             ? "Keine vID zugewiesen"
             : assignedVid;
+    }
+
+    private void SyncCheckboxStatesFromConfig()
+    {
+        LightVersionCheckBox.IsChecked = _config.Configs.LightVersion;
+        WebsiteEnabledCheckBox.IsChecked = _config.Website.Enabled;
+        BacnetEnabledCheckBox.IsChecked = _config.Bacnet.Enabled;
+        UncEnabledCheckBox.IsChecked = _config.Unc.Enabled;
     }
 
     private void ApplyImportedConfiguration(AppConfig importedConfig)

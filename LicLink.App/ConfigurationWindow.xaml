@@ -51,7 +51,7 @@
                             <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Parameter fuer die Simulation per Browser." TextWrapping="Wrap"/>
 
                             <TextBlock Foreground="#5F6D6D"><Run Language="de-de" Text="E"/><Run Text="nabled"/></TextBlock>
-                            <CheckBox Margin="0,4,0,0" IsChecked="{Binding Website.Enabled, Mode=TwoWay}" Checked="PersistConfigurationOnChange" Unchecked="PersistConfigurationOnChange"/>
+                            <CheckBox x:Name="WebsiteEnabledCheckBox" Margin="0,4,0,0" IsChecked="{Binding Website.Enabled, Mode=TwoWay}" Checked="ActionTileCheckboxChanged" Unchecked="ActionTileCheckboxChanged"/>
 
                             <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Url"/>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Website.Url, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
@@ -67,7 +67,7 @@
                             <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Vorgaben fuer Projektname, Ports und Steuerdatei." TextWrapping="Wrap"/>
 
                             <TextBlock Foreground="#5F6D6D" Text="Bacnet.Enabled"/>
-                            <CheckBox Margin="0,4,0,0" IsChecked="{Binding Bacnet.Enabled, Mode=TwoWay}" Checked="PersistConfigurationOnChange" Unchecked="PersistConfigurationOnChange"/>
+                            <CheckBox x:Name="BacnetEnabledCheckBox" Margin="0,4,0,0" IsChecked="{Binding Bacnet.Enabled, Mode=TwoWay}" Checked="ActionTileCheckboxChanged" Unchecked="ActionTileCheckboxChanged"/>
 
                             <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D" Text="Bacnet.Udp1"/>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Bacnet.Udp1, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, NotifyOnValidationError=True}" LostFocus="PersistConfigurationOnChange"/>
@@ -144,7 +144,7 @@
                             <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Netzlaufwerk und Standardbenutzer fuer die Verbindung." TextWrapping="Wrap"/>
 
                             <TextBlock Foreground="#5F6D6D" Text="Enabled"/>
-                            <CheckBox Margin="0,4,0,0" IsChecked="{Binding Unc.Enabled, Mode=TwoWay}" Checked="PersistConfigurationOnChange" Unchecked="PersistConfigurationOnChange"/>
+                            <CheckBox x:Name="UncEnabledCheckBox" Margin="0,4,0,0" IsChecked="{Binding Unc.Enabled, Mode=TwoWay}" Checked="ActionTileCheckboxChanged" Unchecked="ActionTileCheckboxChanged"/>
 
                             <TextBlock Margin="0,8,0,0" Foreground="#5F6D6D"><Run Text="Unc"/><Run Text=" "/><Run Text="Path"/></TextBlock>
                             <TextBox Margin="0,4,0,0" Height="30" Padding="8,4" Text="{Binding Unc.Path, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" LostFocus="PersistConfigurationOnChange"/>
@@ -163,6 +163,8 @@
                         <StackPanel>
                             <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#23343B" Text="Admin"/>
                             <TextBlock Margin="0,3,0,10" Foreground="#5F6D6D" Text="Geschuetzte Aktionen fuer Wartung und Service." TextWrapping="Wrap"/>
+                            <TextBlock Foreground="#5F6D6D" Text="Light Version"/>
+                            <CheckBox x:Name="LightVersionCheckBox" Margin="0,4,0,10" IsChecked="{Binding Configs.LightVersion, Mode=TwoWay}" Checked="LightVersionCheckboxChanged" Unchecked="LightVersionCheckboxChanged"/>
                             <TextBlock Foreground="#5F6D6D" Text="Aktuell zugewiesene vID"/>
                             <TextBlock x:Name="AssignedVidTextBlock" Margin="0,4,0,10" FontWeight="SemiBold" Foreground="#23343B" Text="-"/>
                             <Button Height="34" Margin="0,0,0,8" Padding="0" Click="ChangePassword_Click" Content="Passwort ändern"/>
