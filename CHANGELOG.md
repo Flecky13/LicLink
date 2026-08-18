@@ -4,6 +4,18 @@ Alle relevanten Aenderungen an diesem Projekt werden in dieser Datei dokumentier
 
 Das Format orientiert sich an Keep a Changelog, Versionierung nach Semantic Versioning.
 
+## [1.0.4]
+
+### Changed
+- Konfiguration wird nicht mehr pro Benutzer in AppData gespeichert, sondern gemeinsam unter ProgramData\LicLink.
+- Admin-Passwort wird jetzt ausschliesslich im gemeinsamen Speicherbereich unter ProgramData\LicLink abgelegt und mit DPAPI LocalMachine geschuetzt.
+- Bestehende benutzerspezifische Alt-Daten (Config/Passwort) werden beim Start nach ProgramData migriert, sofern dort noch keine gemeinsame Datei existiert.
+- Hauptseite: beschreibender Text unter dem Titel "Aktionen" entfernt.
+
+### Added
+- Installer legt den gemeinsamen Ordner unter ProgramData\LicLink explizit an.
+- Installer setzt Schreibrechte (Modify) fuer Authenticated Users auf ProgramData\LicLink, damit alle Benutzer Einstellungen und Passwort lesen/schreiben koennen.
+
 ## [1.0.3]
 
 ### Added

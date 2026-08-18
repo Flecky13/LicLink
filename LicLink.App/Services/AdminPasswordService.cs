@@ -8,17 +8,25 @@ public sealed class AdminPasswordService
 {
     private const string DefaultPasswordPart1 = "LicLink";
     private const string DefaultPasswordPart2 = "Admin";
-    private readonly string _passwordFilePath;
+    private readonly string _machinePasswordFilePath;
+    private readonly string _userPasswordFilePath;
 
     public AdminPasswordService()
     {
-        var appDataDirectory = Path.Combine(
+        var machineAppDataDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "LicLink");
+        _machinePasswordFilePath = Path.Combine(machineAppDataDirectory, "admin.pwd");
+
+        var userAppDataDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "LicLink");
-        _passwordFilePath = Path.Combine(appDataDirectory, "admin.pwd");
+        _userPasswordFilePath = Path.Combine(userAppDataDirectory, "admin.pwd");
+
+        MigrateUserPasswordToMachineScope();
     }
 
-    public bool HasStoredPassword() => File.Exists(_passwordFilePath);
+    public bool HasStoredPassword() => File.Exists(_machinePasswordFilePath) || File.Exists(_userPasswordFilePath);
 
     public bool VerifyPassword(string password)
     {
@@ -32,11 +40,24 @@ public sealed class AdminPasswordService
 
     public void SavePassword(string password)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(_passwordFilePath)!);
-
         var plaintext = Encoding.UTF8.GetBytes(password);
-        var protectedData = ProtectedData.Protect(plaintext, null, DataProtectionScope.CurrentUser);
-        File.WriteAllBytes(_passwordFilePath, protectedData);
+        var savedToMachineScope = TrySavePassword(_machinePasswordFilePath, plaintext, DataProtectionScope.LocalMachine);
+        if (!savedToMachineScope)
+        {
+            throw new InvalidOperationException("Admin-Passwort konnte nicht im gemeinsamen Speicherbereich abgelegt werden.");
+        }
+
+        if (File.Exists(_userPasswordFilePath))
+        {
+            try
+            {
+                File.Delete(_userPasswordFilePath);
+            }
+            catch
+            {
+                // Legacy user-scoped file cleanup is best-effort only.
+            }
+        }
     }
 
     public string GetCurrentPassword()
@@ -46,15 +67,75 @@ public sealed class AdminPasswordService
             return GetDefaultPassword();
         }
 
+        if (TryReadPassword(_machinePasswordFilePath, DataProtectionScope.LocalMachine, out var machinePassword))
+        {
+            return machinePassword;
+        }
+
+        if (TryReadPassword(_userPasswordFilePath, DataProtectionScope.CurrentUser, out var userPassword))
+        {
+            return userPassword;
+        }
+
+        return GetDefaultPassword();
+    }
+
+    private void MigrateUserPasswordToMachineScope()
+    {
+        if (File.Exists(_machinePasswordFilePath))
+        {
+            return;
+        }
+
+        if (!TryReadPassword(_userPasswordFilePath, DataProtectionScope.CurrentUser, out var legacyPassword))
+        {
+            return;
+        }
+
         try
         {
-            var protectedData = File.ReadAllBytes(_passwordFilePath);
-            var plaintext = ProtectedData.Unprotect(protectedData, null, DataProtectionScope.CurrentUser);
-            return Encoding.UTF8.GetString(plaintext);
+            SavePassword(legacyPassword);
         }
         catch
         {
-            return GetDefaultPassword();
+            // Migration should not block startup if shared storage is unavailable.
+        }
+    }
+
+    private static bool TryReadPassword(string filePath, DataProtectionScope scope, out string password)
+    {
+        password = string.Empty;
+
+        if (!File.Exists(filePath))
+        {
+            return false;
+        }
+
+        try
+        {
+            var protectedData = File.ReadAllBytes(filePath);
+            var plaintext = ProtectedData.Unprotect(protectedData, null, scope);
+            password = Encoding.UTF8.GetString(plaintext);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool TrySavePassword(string filePath, byte[] plaintext, DataProtectionScope scope)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+            var protectedData = ProtectedData.Protect(plaintext, null, scope);
+            File.WriteAllBytes(filePath, protectedData);
+            return true;
+        }
+        catch
+        {
+            return false;
         }
     }
 

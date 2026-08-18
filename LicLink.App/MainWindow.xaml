@@ -211,7 +211,6 @@
 
                         <StackPanel>
                             <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="#23343B" Text="Aktionen"/>
-                            <TextBlock Margin="0,6,0,0" Foreground="#5F6D6D" Text="Die neue GUI bildet die Kernablaeufe der AutoIt-App bereits in modularer Form ab."/>
                         </StackPanel>
 
                         <Button Grid.Column="1"

@@ -15,6 +15,7 @@ public sealed class AppConfigLoader
     public AppConfig Load(string baseDirectory)
     {
         var appDataConfigPath = GetConfigPath();
+        MigrateUserConfigToMachineScope();
         var defaultConfigPath = Path.Combine(baseDirectory, "appsettings.json");
 
         string json;
@@ -60,9 +61,42 @@ public sealed class AppConfigLoader
     public string GetConfigPath()
     {
         var appDataDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "LicLink");
+        return Path.Combine(appDataDirectory, "appsettings.json");
+    }
+
+    private static string GetLegacyUserConfigPath()
+    {
+        var appDataDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "LicLink");
         return Path.Combine(appDataDirectory, "appsettings.json");
+    }
+
+    private void MigrateUserConfigToMachineScope()
+    {
+        var machineConfigPath = GetConfigPath();
+        if (File.Exists(machineConfigPath))
+        {
+            return;
+        }
+
+        var legacyUserConfigPath = GetLegacyUserConfigPath();
+        if (!File.Exists(legacyUserConfigPath))
+        {
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(machineConfigPath)!);
+            File.Copy(legacyUserConfigPath, machineConfigPath, overwrite: false);
+        }
+        catch
+        {
+            // Migration is best effort and must not block app startup.
+        }
     }
 
     private static AppConfig ApplyDefaults(AppConfig config)

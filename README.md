@@ -45,12 +45,15 @@ Die Anwendung basiert auf C#, .NET 8 und WPF mit einer strukturierten, wartbaren
 
 ## Konfiguration
 
-Die aktive Konfiguration wird pro Benutzer in AppData gespeichert.
+Die aktive Konfiguration wird gemeinsam fuer alle Benutzer in ProgramData gespeichert.
 
 Typischer Speicherort:
-- %AppData%/LicLink/appsettings.json
+- %ProgramData%/LicLink/appsettings.json
 
-Beim Start wird zuerst die Benutzerkonfiguration geladen. Falls nicht vorhanden, wird die lokale appsettings.json aus dem Anwendungsverzeichnis verwendet.
+Beim Start wird zuerst die gemeinsame Konfiguration geladen. Falls nicht vorhanden, wird die lokale appsettings.json aus dem Anwendungsverzeichnis verwendet.
+
+Wichtig:
+- Damit alle Benutzer lesen und schreiben koennen, muessen die Ordnerrechte bei der Installation gesetzt werden.
 
 ## Screenshot Hauptfenster
 

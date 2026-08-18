@@ -64,6 +64,9 @@ Section "Install"
     File /r "${SourcePath}\*.*"
     File /oname=Toolicon.ico "${AppIcon}"
 
+    CreateDirectory "$COMMONAPPDATA\LicLink"
+    nsExec::ExecToLog 'icacls "$COMMONAPPDATA\LicLink" /grant *S-1-5-11:(OI)(CI)M /T /C'
+
     CreateDirectory "$SMPROGRAMS\${AppName}"
     CreateShortCut "$SMPROGRAMS\${AppName}\${AppName}.lnk" "$INSTDIR\${MainExe}" "" "$INSTDIR\Toolicon.ico" 0
     CreateShortCut "$DESKTOP\${AppName}.lnk" "$INSTDIR\${MainExe}" "" "$INSTDIR\Toolicon.ico" 0
