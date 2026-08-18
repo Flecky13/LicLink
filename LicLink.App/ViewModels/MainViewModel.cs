@@ -52,8 +52,8 @@ public sealed class MainViewModel : ViewModelBase
         _adminPasswordService = new AdminPasswordService();
 
         RefreshCommand = new AsyncRelayCommand(() => RefreshAsync(RefreshOrigin.User));
-        ActivateLicenseCommand = new AsyncRelayCommand(ActivateLicenseAsync, () => !IsLightVersionActive && IsConnected && !LicenseExists);
-        DeactivateLicenseCommand = new AsyncRelayCommand(DeactivateLicenseAsync, () => !IsLightVersionActive && LicenseExists);
+        ActivateLicenseCommand = new AsyncRelayCommand(ActivateLicenseAsync, () => (IsLightVersionActive || IsConnected) && !LicenseExists);
+        DeactivateLicenseCommand = new AsyncRelayCommand(DeactivateLicenseAsync, () => LicenseExists);
         StartSimulationCommand = new RelayCommand(StartSimulation, () => !IsLightVersionActive && _config.Website.Enabled && IsConnected && HasValidIp);
         ConnectDriveCommand = new AsyncRelayCommand(ConnectDriveAsync, () => !IsLightVersionActive && _config.Unc.Enabled && IsConnected && HasValidIp);
         DisconnectDriveCommand = new AsyncRelayCommand(DisconnectDriveAsync, () => !IsLightVersionActive && _config.Unc.Enabled);
@@ -78,7 +78,7 @@ public sealed class MainViewModel : ViewModelBase
     public bool HasLicenseForDifferentConnectionId { get => _hasLicenseForDifferentConnectionId; private set => SetProperty(ref _hasLicenseForDifferentConnectionId, value); }
     public bool IsProjectServiceActive { get => _isProjectServiceActive; private set => SetProperty(ref _isProjectServiceActive, value); }
     public bool IsLightVersionActive => _config.Configs.LightVersion;
-    public bool IsLicenseAreaEnabled => !IsLightVersionActive;
+    public bool IsLicenseAreaEnabled => true;
     public bool IsSimulationAreaEnabled => !IsLightVersionActive && _config.Website.Enabled;
     public bool IsBacnetAreaEnabled => !IsLightVersionActive && _config.Bacnet.Enabled;
     public bool IsUncAreaEnabled => !IsLightVersionActive && _config.Unc.Enabled;
@@ -185,6 +185,25 @@ public sealed class MainViewModel : ViewModelBase
 
     private async Task ActivateLicenseAsync()
     {
+        if (IsLightVersionActive)
+        {
+            var selectionDialog = new LicenseSelectionWindow(_config.License.MaxLicenseNumber)
+            {
+                Owner = Application.Current.MainWindow
+            };
+
+            if (selectionDialog.ShowDialog() != true)
+            {
+                _logger.Info("Lizenz setzen im Light-Modus wurde abgebrochen.");
+                OperationStatus = "Lizenz setzen abgebrochen";
+                return;
+            }
+
+            _logger.Info($"Aktion gestartet: Lizenz setzen im Light-Modus. Lizenznummer='{selectionDialog.SelectedLicenseNumber}'.");
+            await RunLmuOperationAsync("Lizenz wird aktiviert. Bitte warten...", () => _licenseService.ActivateAsync(selectionDialog.SelectedLicenseNumber.ToString(), CancellationToken.None));
+            return;
+        }
+
         _logger.Info($"Aktion gestartet: Lizenz aktivieren. ConnectionId='{ConnectionId}', Adapter='{AdapterName}', IP='{IpAddress}'.");
         await RunLmuOperationAsync("Lizenz wird aktiviert. Bitte warten...", () => _licenseService.ActivateAsync(ConnectionId, CancellationToken.None));
     }
